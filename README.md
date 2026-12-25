@@ -37,6 +37,13 @@ Three standalone gameplay mods form the suite: Work & Clothes (OrderedWork), Sec
 | Brand | **Abysmal** (author `Abysmal683`) |
 | Optional secondary tag | None separate; Abysmal is the primary brand and framework name |
 
+## Development and verification
+
+- Build: `dotnet build Source/Abysmal.Framework.csproj`
+- Tests: `dotnet run --project Tests/Abysmal.Framework.Tests/Abysmal.Framework.Tests.csproj`
+- Verify: `pwsh scripts/verify.ps1` runs the Release build, the console tests and the localization parity check; set `ABYSMALFRAMEWORK_RIMWORLD_DIR` to override `RimWorldDir`.
+- Activate the structural pre-commit hook once per clone: `git config core.hooksPath .githooks`. The hook never builds or runs the game; it checks staged whitespace, `bin/`/`obj/` output and conflict markers.
+
 ## 3. What belongs in the framework
 
 ### 3.1 Shared UI kit (RimWorld/Unity UI primitives, no domain logic)

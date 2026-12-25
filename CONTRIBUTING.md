@@ -21,7 +21,7 @@ The hook stays fast: it does not build or run the game. It checks staged whitesp
 
 A pull request is ready for review when:
 
-- The project builds and `pwsh scripts/verify.ps1` passes.
+- The project builds and `pwsh scripts/verify.ps1` passes, including the tooling regression suite (`sh Tests/tooling/dev-tooling.test.sh`).
 - Keyed localization stays at parity across **English**, **Spanish** and **Spanish (Latin America)** (`Languages/{English,Spanish,SpanishLatin}/Keyed/Abysmal.Framework.xml`) and agrees with the keys referenced from `Source/`.
 - **Tests accompany behavior changes**; a behavior change without test coverage is not ready.
 - The change respects the framework boundary: generic UI kit and RimWorld-free infrastructure only; no gameplay rules or domain state. See [`README.md`](README.md) and [`AGENTS.md`](AGENTS.md).

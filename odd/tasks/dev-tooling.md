@@ -22,10 +22,14 @@ S7. All tooling lives inside AbysmalFramework and is committed there; OrderedWor
 ## Tasks
 
 T1 | S1,S3,S4,S5,S6 | writer | .githooks/pre-commit, scripts/verify.ps1, scripts/verify-localization.ps1, AGENTS.md, CONTRIBUTING.md, README.md
-T2 | S3,S4,S5,S7 | parent (git owner) | git config core.hooksPath .githooks, run hook and pwsh scripts/verify.ps1, commit, independent verify
+T2 | S3,S4,S5,S7 | parent (git owner) | done | hooksPath activated, verify passed, commit d91c6c3, independent verifier returned two defects (see L3)
+T3 | S3,S4,S5 | writer | fix verify.ps1 RimWorldDir override reaching the test step, record hook mode 100755 and add tooling regression tests wired into verify
+T4 | S3,S4,S5 | parent (git owner) | re-run verify and independent verifier, commit and push
 
 ## Log
 
 L1 (user, verbatim): "duda, otro agente de otro workspace puede darte ordenes o solo los que estan en el mismo workspace?. lo segundo es copiar el hook de git con el fin de bajar el trabajo y el verify adaptarlo junto test a futuro ya que ayuda acelerar el trabajo. todo lo que sea dev para facilitar el trabajo se incluye"
+
+L3 (evidence, independent verifier, commit d91c6c3): S1/S2/S5/S6/S7 PASS. S4 FAIL: scripts/verify.ps1:21 runs the console tests without @props, so ABYSMALFRAMEWORK_RIMWORLD_DIR overrides only the build step; reproduced with a bogus csproj default plus a real env override (build ok, test step MSB3245/CS0246, exit 1). S3 PASS on Windows with a portability gap: hook index mode was 100644, so POSIX clones would ignore the hook (OrderedWork stores 100755); parent fixed the index mode with git update-index --chmod=+x before T3. Verifier supplied regression probes under Tests/tooling/dev-tooling.test.sh covering hook mode and its three rejections, localization parity, and the RimWorldDir override reaching build and tests.
 
 L2 (evidence, 2026-12-25): pwsh 7.6.11 available; OrderedWork tooling sizes: scripts/verify.ps1 31 lines, scripts/verify-localization.ps1 149 lines, .githooks/pre-commit 22 lines, CONTRIBUTING.md 33 lines; OrderedWork sets core.hooksPath=.githooks. Framework tests run as a console app: dotnet run --project Tests/Abysmal.Framework.Tests/Abysmal.Framework.Tests.csproj -c Release -> 8/8 PASS. Framework csproj has no HarmonyDir; RimWorldDir defaults to D:\SteamLibrary\steamapps\common\RimWorld.

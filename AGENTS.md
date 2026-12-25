@@ -15,7 +15,7 @@ inside OrderedWork.
 
 - Build: `dotnet build Source/Abysmal.Framework.csproj`
 - Test: `dotnet run --project Tests/Abysmal.Framework.Tests/Abysmal.Framework.Tests.csproj`
-- Pre-report verification: `pwsh scripts/verify.ps1` (Release build, console tests, localization parity; `ABYSMALFRAMEWORK_RIMWORLD_DIR` overrides `RimWorldDir`).
+- Pre-report verification: `pwsh scripts/verify.ps1` (Release build, console tests, localization parity, then `sh Tests/tooling/dev-tooling.test.sh`; `ABYSMALFRAMEWORK_RIMWORLD_DIR` overrides `RimWorldDir`).
 - Hook activation: `git config core.hooksPath .githooks` (structural pre-commit checks only; no build, no game).
 - `RimWorldDir` defaults to `D:\SteamLibrary\steamapps\common\RimWorld`; override with `-p:RimWorldDir=...`.
 - Build output goes to `Assemblies/` (ignored by git).

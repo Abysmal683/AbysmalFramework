@@ -19,8 +19,12 @@ dotnet build "Source\Abysmal.Framework.csproj" -c $Configuration @props
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 Write-Host "Running tests..."
-dotnet run --project "Tests\Abysmal.Framework.Tests\Abysmal.Framework.Tests.csproj" -c $Configuration @props
+dotnet run --project "Tests\Abysmal.Framework.Tests\Abysmal.Framework.Tests.csproj" -c $Configuration @props | Tee-Object -Variable testOutput | Out-Host
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+if ($testOutput -notcontains "All Abysmal Framework tests passed.") {
+    Write-Host "Error: console tests exited 0 without the required marker 'All Abysmal Framework tests passed.'." -ForegroundColor Red
+    exit 1
+}
 
 Write-Host "Verifying localization..."
 & (Join-Path $PSScriptRoot "verify-localization.ps1") -Root $root

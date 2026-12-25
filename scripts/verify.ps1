@@ -1,7 +1,8 @@
 [CmdletBinding()]
 param(
     [string]$Configuration = "Release",
-    [string]$RimWorldDir = $env:ABYSMALFRAMEWORK_RIMWORLD_DIR
+    [string]$RimWorldDir = $env:ABYSMALFRAMEWORK_RIMWORLD_DIR,
+    [switch]$SkipToolingTests
 )
 
 $ErrorActionPreference = "Stop"
@@ -25,7 +26,10 @@ Write-Host "Verifying localization..."
 & (Join-Path $PSScriptRoot "verify-localization.ps1") -Root $root
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-if ($env:ABYSMALFRAMEWORK_SKIP_TOOLING_TESTS -ne "1") {
+if ($SkipToolingTests) {
+    Write-Host "SKIP: tooling regression tests (Tests/tooling/dev-tooling.test.sh) were not run because the caller explicitly passed -SkipToolingTests." -ForegroundColor Yellow
+}
+else {
     Write-Host "Running tooling tests..."
     & sh "Tests/tooling/dev-tooling.test.sh"
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

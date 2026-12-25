@@ -217,14 +217,14 @@ if snapshot_worktree "$s4_dir"; then
         else
             if (cd "$s4_dir" &&
                 ABYSMALFRAMEWORK_RIMWORLD_DIR="$real_rimworld" \
-                ABYSMALFRAMEWORK_SKIP_TOOLING_TESTS=1 \
-                pwsh -NoProfile -File scripts/verify.ps1) >"$tmp/s4-positive.out" 2>&1; then
+                pwsh -NoProfile -File scripts/verify.ps1 -SkipToolingTests) >"$tmp/s4-positive.out" 2>&1; then
                 pos_rc=0
             else
                 pos_rc=$?
             fi
             if [ "$pos_rc" -eq 0 ] &&
-                grep -Fq "All Abysmal Framework tests passed." "$tmp/s4-positive.out"; then
+                grep -Fq "All Abysmal Framework tests passed." "$tmp/s4-positive.out" &&
+                grep -Fq "SKIP: tooling regression tests" "$tmp/s4-positive.out"; then
                 pass "S4 RimWorldDir override reaches build and tests"
             else
                 fail "S4 RimWorldDir override probe failed (exit=$pos_rc)"
@@ -236,8 +236,7 @@ if snapshot_worktree "$s4_dir"; then
 
             if (cd "$s4_dir" &&
                 unset ABYSMALFRAMEWORK_RIMWORLD_DIR &&
-                ABYSMALFRAMEWORK_SKIP_TOOLING_TESTS=1 \
-                pwsh -NoProfile -File scripts/verify.ps1) >"$tmp/s4-negative.out" 2>&1; then
+                pwsh -NoProfile -File scripts/verify.ps1 -SkipToolingTests) >"$tmp/s4-negative.out" 2>&1; then
                 neg_rc=0
             else
                 neg_rc=$?
@@ -252,6 +251,59 @@ if snapshot_worktree "$s4_dir"; then
     fi
 else
     fail "could not snapshot the working tree for the RimWorldDir override probe"
+fi
+
+# Guard regression: an ambient retired skip environment variable must not skip
+# the tooling suite during a normal verify run. The temp snapshot's marker only
+# prevents the nested tooling suite from launching another guard probe;
+# verify.ps1 never reads it. The retired variable name is assembled here so the
+# repository grep for the removed skip knob stays clean.
+if [ ! -f "$repo_root/.abysmal-tooling-guard-nested" ]; then
+    if [ -n "${ABYSMALFRAMEWORK_RIMWORLD_DIR:-}" ]; then
+        guard_real_rimworld=$ABYSMALFRAMEWORK_RIMWORLD_DIR
+    else
+        guard_real_rimworld='D:\SteamLibrary\steamapps\common\RimWorld'
+    fi
+    guard_rimworld_check=$(printf '%s' "$guard_real_rimworld" | tr '\\' '/')
+    if [ ! -d "$guard_real_rimworld" ] && [ ! -d "$guard_rimworld_check" ]; then
+        echo "SKIP ambient-env guard probe: RimWorld directory not found: $guard_real_rimworld"
+        skips=$((skips + 1))
+    else
+        guard_dir="$tmp/guard-probe"
+        if snapshot_worktree "$guard_dir"; then
+            chmod +x "$guard_dir/.githooks/pre-commit"
+            if (cd "$guard_dir" &&
+                git init -q &&
+                git config user.email "tooling-test@example.invalid" &&
+                git config user.name "Tooling Test" &&
+                git add -A &&
+                git update-index --chmod=+x .githooks/pre-commit &&
+                git commit -q -m "baseline") >/dev/null 2>&1; then
+                : > "$guard_dir/.abysmal-tooling-guard-nested"
+                retired_skip_var="ABYSMALFRAMEWORK_SKIP""_TOOLING_TESTS"
+                if (cd "$guard_dir" &&
+                    env "$retired_skip_var=1" \
+                    pwsh -NoProfile -File scripts/verify.ps1) >"$tmp/guard-probe.out" 2>&1; then
+                    guard_rc=0
+                else
+                    guard_rc=$?
+                fi
+                if [ "$guard_rc" -eq 0 ] &&
+                    grep -Fq "Running tooling tests..." "$tmp/guard-probe.out" &&
+                    grep -Fq "Tooling tests passed." "$tmp/guard-probe.out" &&
+                    ! grep -Fq "SKIP: tooling regression tests" "$tmp/guard-probe.out"; then
+                    pass "ambient retired skip env var cannot skip the tooling suite"
+                else
+                    fail "ambient-env guard probe: exit=$guard_rc expected normal verify to run tooling tests"
+                    tail -n 12 "$tmp/guard-probe.out" | sed 's/^/  /'
+                fi
+            else
+                fail "could not initialize the temporary git repository for the guard probe"
+            fi
+        else
+            fail "could not snapshot the working tree for the guard probe"
+        fi
+    fi
 fi
 
 if [ "$failures" -ne 0 ]; then

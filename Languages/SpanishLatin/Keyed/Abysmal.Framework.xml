@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <Abysmal.Framework.Name.Error.Empty>Escribe un nombre.</Abysmal.Framework.Name.Error.Empty>
+  <Abysmal.Framework.Name.Error.ControlCharacter>El nombre no puede contener caracteres de control.</Abysmal.Framework.Name.Error.ControlCharacter>
+  <Abysmal.Framework.Name.Error.InvalidCharacter>El nombre contiene símbolos que no se pueden guardar en un nombre de archivo.</Abysmal.Framework.Name.Error.InvalidCharacter>
+  <Abysmal.Framework.Name.Error.ReservedDeviceName>Ese nombre está reservado por el sistema.</Abysmal.Framework.Name.Error.ReservedDeviceName>
+  <Abysmal.Framework.Name.Error.TrailingDotOrSpace>El nombre no puede terminar en punto o espacio.</Abysmal.Framework.Name.Error.TrailingDotOrSpace>
+</LanguageData>

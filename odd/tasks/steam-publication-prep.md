@@ -1,0 +1,31 @@
+# Abysmal Framework — Steam Workshop publication groundwork
+
+Feature: prepare the ground for publishing Abysmal Framework on the Steam Workshop, using the OrderedWork publication work (almost finished) as the reference method.
+Branch: main · Owner: Abysmal683 · Status: prepared, pending owner go-ahead and assets
+
+## Specs
+
+S1. Owner instruction (verbatim): "y te cree otr ocompañero pero en este workspace, dale el contexto para empezar preparar el terreno para subir a steam, como referencia, el workspace tiene un agente enfocado a la publicacion que ya casi termina."
+
+S2. Reference method (OrderedWork, 2026-12-28): `odd/tasks/steam-workshop-assets.md` (T1-T4 done), `docs/steam/raw/` (capture drop workspace with its own `.gitignore` = `*` except the README, raw captures untracked), `docs/steam/final/` (committed publish-ready assets: gallery 1920x1080, inline 640 px wide, Preview.png 512x512), `docs/steam/credits-and-transparency.md` (paste-ready Steam BBCode under 8000 bytes, mod-first order, credits/transparency last), `About/Preview.png` copy of the 512x512 preview.
+
+S3. Framework-specific facts: slice 1 only (Abysmal.Framework.Core helpers + UI leaf types, 5 localization keys EN/ES/ESLat, 8 pure tests, API.md frozen); it is a library dependency of other mods (OrderedWork declares modDependencies + loadAfter on Abysmal683.AbysmalFramework); packageId Abysmal683.AbysmalFramework, author Abysmal683, modVersion 0.1.0, supportedVersions 1.7, MIT license; public repo https://github.com/Abysmal683/AbysmalFramework; About.xml already carries downloadUrl.
+
+S4. Prep deliverables (per the reference): `About/Preview.png` (512x512) and `About/ModIcon.png` (32x32); a short library-focused Workshop page copy under 8000 bytes in `docs/steam/`; `docs/steam/raw/.gitignore` + README if a capture drop is needed; Workshop metadata (title "Abysmal Framework", tags Library/Framework, visibility, change notes for 0.1.0); statement that consumer mods loadAfter Abysmal683.AbysmalFramework and that the framework itself has no modDependencies.
+
+S5. Publication risks from the reference: Workshop preview thumbnail is About/Preview.png (512x512) and changing it requires re-uploading the mod; never upload docs/, Source/, Tests/, scripts/, odd/ to the Workshop; raw captures are never mod content; keep page copy under 8000 bytes.
+
+S6. Nothing is uploaded to Steam Workshop without explicit owner authorization; no OrderedWork file is modified by this feature.
+
+## Tasks
+
+T1 | S4 | writer | docs/steam page copy + docs/steam/raw/.gitignore, About/Preview.png placeholder strategy documented
+T2 | S4 | owner | provide or approve the 512x512 Preview.png and 32x32 ModIcon.png artwork
+T3 | S4,S5 | parent | verify Workshop upload exclusion list and page copy size; record evidence
+T4 | S6 | owner | publish via the Steam Workshop upload flow (owner decision)
+
+## Log
+
+L1 (user, verbatim): "y te cree otr ocompañero pero en este workspace, dale el contexto para empezar preparar el terreno para subir a steam, como referencia, el workspace tiene un agente enfocado a la publicacion que ya casi termina."
+
+L2 (evidence, explore of OrderedWork publication work, 2026-12-28): steam-workshop-assets.md T1-T4 done, pending captures/640 px compositions/final BBCode page/commit decision; docs/steam/raw has untracked PNG captures and a self-contained .gitignore; docs/steam/final has gallery (16 PNG 1920x1080), inline (6 PNG 640 px), Preview.png 512x512 (94.7 KB) and README; docs/steam/credits-and-transparency.md is paste-ready BBCode <8000 bytes; OrderedWork About.xml has no steamWorkshopUrl/downloadUrl fields; exclusions rule (never ship docs/, Source/, Tests/, scripts/, odd/) and "preview thumbnail is About/Preview.png 512x512, changing it requires re-uploading the mod".

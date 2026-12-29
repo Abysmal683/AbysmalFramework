@@ -8,6 +8,7 @@
     <li>1.7</li>
   </supportedVersions>
   <description>Shared UI and generic infrastructure for Abysmal mods. Contains reusable layout/spacing/color/name-field helpers and RimWorld-free JSON/name/cleanup utilities; no gameplay rules.</description>
+  <downloadUrl>https://github.com/Abysmal683/AbysmalFramework</downloadUrl>
   <loadAfter>
     <li>Ludeon.RimWorld</li>
   </loadAfter>

@@ -1,22 +1,28 @@
 #!/usr/bin/env python3
-"""Generate the Abysmal Framework Steam Workshop preview (512x512 PNG).
+"""Generate the Abysmal Framework Steam Workshop artwork (Pillow, deterministic).
 
-Motif (S7 owner brief): standardised frames and reusable modules (a 3x3 grid of
-identical rounded cards: one border style, one radius, one spacing) plus a
-minimalist brand owl simplified by hand from the essential silhouette of
-docs/steam/raw/buho_sin_fondo.png (ear tufts, big round eyes, small beak).
-The reference artwork is never embedded or copied pixel data; only its outline
-language and violet/gold palette are reduced to low geometric complexity.
-No text is drawn: a title would be illegible at the ~128 px Steam thumbnail.
+Preview (512x512 PNG):
+  Motif (S7 owner brief): standardised frames and reusable modules (a 3x3 grid of
+  identical rounded cards: one border style, one radius, one spacing) plus a
+  minimalist brand owl simplified by hand from the essential silhouette of
+  docs/steam/raw/buho_sin_fondo.png (ear tufts, big round eyes, small beak).
+  The reference artwork is never embedded or copied pixel data; only its outline
+  language and violet/gold palette are reduced to low geometric complexity.
+  No text is drawn: a title would be illegible at the ~128 px Steam thumbnail.
+
+Mod icon (32x32 PNG):
+  The owl head emblem only (no card grid, which would be too fine at 32 px): a
+  dark rounded-square tile with the violet rim, large gold eyes and small gold
+  beak, supersampled before the 32 px downscale to stay readable at 16-32 px.
 
 Palette comes from the framework tokens (Source/UI/Layout/UiColors.cs):
 Card, BorderDefault/SectionSeparator (blended border), PrimaryState (gold
 accent), ExtraDark, plus a light tint of the owner owl's violet for the
 emblem rim.
 
-Outputs (byte-identical):
-  About/Preview.png
-  docs/steam/final/Preview.png
+Outputs (byte-identical pairs):
+  About/Preview.png + docs/steam/final/Preview.png (512x512)
+  About/ModIcon.png + docs/steam/final/ModIcon.png (32x32)
 
 Usage: python docs/steam/tools/generate-preview.py
 Requires Pillow (PIL).
@@ -33,6 +39,10 @@ from PIL.PngImagePlugin import PngInfo
 
 SIZE = 512
 SS = 4  # supersampling factor for smooth vector shapes
+
+ICON_SIZE = 32
+ICON_DESIGN = 64  # design units; 2 design units = 1 px at 32x32
+ICON_SS = 16  # supersample factor -> 1024 px master before 32 px downscale
 
 # --- Palette (UiColors tokens, 8-bit) -------------------------------------
 # bg gradient: abyssal near-black abyss -> deep slate
@@ -69,9 +79,28 @@ TUFTS = [
     [(362, 206), (404, 78), (298, 156)],
 ]
 
+# --- Mod icon geometry in 64-unit design space (2 units = 1 px) -----------
+ICON_TILE = (5, 13, 59, 59)  # rounded-square tile, radius 14 below
+ICON_TILE_RADIUS = 14
+ICON_RIM_WIDTH = 4
+ICON_OWL_CX = 32
+ICON_EYE_Y = 34
+ICON_EYE_R = 10.5
+ICON_PUPIL_R = 4.5
+ICON_EYE_DX = 12
+ICON_BEAK = [(26, 42), (38, 42), (32, 52)]
+ICON_TUFTS = [
+    [(10, 23), (5, 4), (25, 14)],
+    [(54, 23), (59, 4), (39, 14)],
+]
+
 
 def s(v: float) -> float:
     return v * SS
+
+
+def ic(v: float) -> float:
+    return v * ICON_SS
 
 
 def background() -> Image.Image:
@@ -116,8 +145,8 @@ def draw_grid(img: Image.Image) -> None:
             )
 
 
-def draw_outlined_polygon(d: ImageDraw.ImageDraw, points, rim_w: int) -> None:
-    pts = [(s(x), s(y)) for x, y in points]
+def draw_outlined_polygon(d: ImageDraw.ImageDraw, points, rim_w: int, scale=s) -> None:
+    pts = [(scale(x), scale(y)) for x, y in points]
     d.polygon(pts, fill=OWL_FILL)
     d.line(pts + [pts[0]], fill=OWL_RIM, width=rim_w, joint="curve")
     # round the tips/vertices so the stroke has no hard miter artefacts
@@ -174,22 +203,57 @@ def render() -> Image.Image:
     return big.resize((SIZE, SIZE), Image.LANCZOS).convert("RGB")
 
 
-def main() -> None:
-    root = Path(__file__).resolve().parents[3]
-    about = root / "About" / "Preview.png"
-    final = root / "docs" / "steam" / "final" / "Preview.png"
+def render_icon() -> Image.Image:
+    """32x32 mod list icon: the owl emblem only, bold for 16-32 px."""
+    big = Image.new("RGBA", (ICON_DESIGN * ICON_SS, ICON_DESIGN * ICON_SS), BG_TOP + (255,))
+    d = ImageDraw.Draw(big)
+    rim_w = round(ICON_RIM_WIDTH * ICON_SS)
 
-    img = render()
-    assert img.size == (SIZE, SIZE) and img.mode == "RGB"
+    # ear tufts behind the rounded tile, same swept silhouette as the preview
+    for poly in ICON_TUFTS:
+        draw_outlined_polygon(d, poly, rim_w, scale=ic)
+
+    # dark rounded-square tile with the violet brand rim
+    d.rounded_rectangle(
+        (ic(ICON_TILE[0]), ic(ICON_TILE[1]), ic(ICON_TILE[2]), ic(ICON_TILE[3])),
+        radius=ic(ICON_TILE_RADIUS),
+        fill=OWL_FILL,
+        outline=OWL_RIM,
+        width=rim_w,
+    )
+
+    # large gold eyes carrying the accent
+    for sx in (-1, 1):
+        ex = ICON_OWL_CX + sx * ICON_EYE_DX
+        d.ellipse(
+            (ic(ex - ICON_EYE_R), ic(ICON_EYE_Y - ICON_EYE_R),
+             ic(ex + ICON_EYE_R), ic(ICON_EYE_Y + ICON_EYE_R)),
+            fill=ACCENT_GOLD,
+        )
+        d.ellipse(
+            (ic(ex - ICON_PUPIL_R), ic(ICON_EYE_Y - ICON_PUPIL_R),
+             ic(ex + ICON_PUPIL_R), ic(ICON_EYE_Y + ICON_PUPIL_R)),
+            fill=OWL_PUPIL,
+        )
+
+    # small gold beak
+    d.polygon([(ic(x), ic(y)) for x, y in ICON_BEAK], fill=ACCENT_GOLD_DEEP)
+
+    return big.resize((ICON_SIZE, ICON_SIZE), Image.LANCZOS).convert("RGB")
+
+
+def save_png(img: Image.Image, path: Path) -> None:
     # Explicit sRGB chunk (intent 0 = perceptual) so the PNG is tagged sRGB.
     # A generated ICC profile embeds a creation timestamp and would make the
     # output bytes differ on every run; the sRGB chunk is deterministic.
     pnginfo = PngInfo()
     pnginfo.add(b"sRGB", bytes([0]))
-    save_kwargs = {"format": "PNG", "optimize": True, "pnginfo": pnginfo}
-    img.save(about, **save_kwargs)
-    shutil.copyfile(about, final)
+    img.save(path, format="PNG", optimize=True, pnginfo=pnginfo)
 
+
+def emit_pair(img: Image.Image, about: Path, final: Path) -> None:
+    save_png(img, about)
+    shutil.copyfile(about, final)
     digest = hashlib.sha256(about.read_bytes()).hexdigest()
     other = hashlib.sha256(final.read_bytes()).hexdigest()
     print(f"wrote {about} ({about.stat().st_size} bytes, sha256 {digest})")
@@ -198,6 +262,20 @@ def main() -> None:
     with Image.open(about) as check:
         srgb = "srgb" in check.info
     print(f"size={img.size} mode={img.mode} sRGB_chunk={'yes' if srgb else 'no'}")
+
+
+def main() -> None:
+    root = Path(__file__).resolve().parents[3]
+    about_dir = root / "About"
+    final_dir = root / "docs" / "steam" / "final"
+
+    preview = render()
+    assert preview.size == (SIZE, SIZE) and preview.mode == "RGB"
+    emit_pair(preview, about_dir / "Preview.png", final_dir / "Preview.png")
+
+    icon = render_icon()
+    assert icon.size == (ICON_SIZE, ICON_SIZE) and icon.mode == "RGB"
+    emit_pair(icon, about_dir / "ModIcon.png", final_dir / "ModIcon.png")
 
 
 if __name__ == "__main__":

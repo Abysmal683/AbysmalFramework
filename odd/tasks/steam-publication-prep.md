@@ -34,6 +34,7 @@ T6 | S4,S8 | writer | done | About/ModIcon.png 32x32 RGB sRGB (2,111 bytes, sha2
 T5 | S4,S7 | writer | done | About/Preview.png 512x512 RGB sRGB (71,052 bytes, sha256 387891d7...), byte-identical copy docs/steam/final/Preview.png, generator docs/steam/tools/generate-preview.py (Pillow, deterministic), docs/steam/README.md + final/README.md status updated; design: 3x3 identical rounded cards + minimalist owl emblem (violet rim, gold eyes/beak) on an abyssal background, no text, legible at 64-128 px
 T3 | S4,S5 | parent | verify Workshop upload exclusion list and page copy size; record evidence
 T4 | S6 | owner | published | item 3865877972 (https://steamcommunity.com/sharedfiles/filedetails/?id=3865877972) published 2026-12-29 from RimWorld; package 9 files / 152,009 bytes; `About/PublishedFileId.txt` (`3865877972`, 10 bytes) tracked in `About/`; page Description (paste `docs/steam/mod-page.md`) and 0.2.0 change notes (`CHANGELOG.md`) still pending owner edit
+T10 | S4 | cosmetic | done | docs/steam/mod-page.md Localization line drops the ".*" wildcard ("five Abysmal.Framework.Name.Error keys") because the live Steam page auto-linkified "Abysmal.Framework.Name.Error.*" into a bogus link; owner must edit the live Workshop Description (item 3865877972) and remove the ".*" after Abysmal.Framework.Name.Error
 
 ## Log
 

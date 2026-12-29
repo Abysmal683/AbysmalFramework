@@ -52,7 +52,7 @@ Shared library for Abysmal mods: reusable UI leaf types and RimWorld-free file, 
 [*]UiDragGhost, UiDragMidpoint, UiDragGap, UiDragCardLayout, UiDragLane, UiDragCardGesture, UiDragPaintGesture, UiCardPreview — drag ghost, gap, card layout and preview rules.
 [*]UiDragList, UiDragPriority, UiDragToggle — drag-reorder list, block priority and toggle drag.
 [*]UiKeyBindings — key binding helpers for multi-select and horizontal scroll.[/list]
-[b]Localization:[/b] five Abysmal.Framework.Name.Error.* keys (Empty, ControlCharacter, InvalidCharacter, ReservedDeviceName, TrailingDotOrSpace) with English, Spanish and Spanish (Latin America) parity.
+[b]Localization:[/b] five Abysmal.Framework.Name.Error keys (Empty, ControlCharacter, InvalidCharacter, ReservedDeviceName, TrailingDotOrSpace) with English, Spanish and Spanish (Latin America) parity.
 [b]Tests:[/b] 17 pure tests (11 covering the Core helpers, UI validation and UiScrollRules, plus 6 file-based contract guards for About identity, RimWorld-free Core, localization parity, csproj invariants, slice 2 surface and no OrderedWork references), run without the game assemblies.
 ```
 

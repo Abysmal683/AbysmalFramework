@@ -130,3 +130,48 @@ Use a non-private reference to the Framework DLL at `D:\RimWorld_ModProjects\Aby
 - Localization parity: 5/5/5 keys EN/ES/ESLat.
 - No Ordered Work files were edited when creating this slice; migration/dependency refactor and removing duplicates/moved keys belong to the Ordered Work session.
 
+## 6. Slice 2 additions — layout constants (unit A, additive)
+
+Ported verbatim from Ordered Work (identical type names and members; namespace move only). Nothing in section 1-2 changes.
+
+### `UiScrollRules` — Core (`Abysmal.Framework.Core`), RimWorld-free
+- `enum ScrollAxis { None = 0, Vertical = 1, Horizontal = 2 }`
+- `readonly struct ScrollRegion`: `ScrollRegion(int id, float x, float y, float width, float height, int depth, bool canScrollVertical, bool canScrollHorizontal)`; `int Id { get; }`, `int Depth { get; }`, `float X/Y/Width/Height { get; }`, `bool CanScrollVertical { get; }`, `bool CanScrollHorizontal { get; }`, `bool Contains(float x, float y)`.
+- `readonly struct ScrollWheelTarget`: `ScrollWheelTarget(int ownerId, ScrollAxis axis)`; `int OwnerId { get; }`, `ScrollAxis Axis { get; }`, `bool Handled { get; }`, `static ScrollWheelTarget None { get; }`.
+- `readonly struct ScrollViewportLayout`: `ScrollViewportLayout(bool vertical, bool horizontal, float width, float height)`; `bool Vertical { get; }`, `bool Horizontal { get; }`, `float Width { get; }`, `float Height { get; }`.
+- `readonly struct ScrollOverflow`: `ScrollOverflow(bool vertical, bool horizontal)`; `bool Vertical { get; }`, `bool Horizontal { get; }`.
+- `static class UiScrollRules`:
+  - constants `VerticalWheelSpeed=20f`, `HorizontalWheelSpeed=40f`, `OverflowEpsilon=0.1f`, `WheelDeltaEpsilon=0.001f`, `MinThumb=24f`.
+  - `static bool HasOverflow(float contentExtent, float viewportExtent)`; `static bool HasOverflow(float contentExtent, float viewportExtent, float epsilon)`
+  - `static float MaxScroll(float contentExtent, float viewportExtent)`
+  - `static float ScrollDelta(float deltaX, float deltaY)`
+  - `static ScrollAxis RequestedAxis(bool shiftHeld)`
+  - `static bool CanScroll(ScrollAxis axis, bool canScrollVertical, bool canScrollHorizontal)`
+  - `static ScrollAxis ResolveWheelAxis(bool shiftHeld, bool canScrollVertical, bool canScrollHorizontal)`
+  - `static float WheelStep(ScrollAxis axis, float delta)`
+  - `static float ClampScroll(float value, float max)`
+  - `static float SnapScroll(float value, float step, float max)`
+  - `static ScrollOverflow ResolveOverflow(float viewportWidth, float viewportHeight, float contentWidth, float contentHeight, bool allowVertical = true, bool allowHorizontal = true)`
+  - `static ScrollWheelTarget ResolveWheelOwner(IReadOnlyList<ScrollRegion>? regions, float pointerX, float pointerY, bool shiftHeld)`
+  - `static ScrollViewportLayout ResolveViewport(float outerWidth, float outerHeight, float contentHeight, float contentWidth, float trackThickness, float gap, bool allowVertical = true, bool allowHorizontal = true)`
+  - `static float ThumbLength(float trackLength, float viewportExtent, float contentExtent, float minThumb = MinThumb)`
+  - `static float ThumbOffset(float trackStart, float trackLength, float thumbLength, float scroll, float maxScroll)`
+
+### `UiInset` — UI Layout (`Abysmal.Framework.UI.Layout`), static
+- `static Rect All(Rect rect, float value)`
+- `static Rect Horizontal(Rect rect, float value)`
+- `static Rect Vertical(Rect rect, float value)`
+- `static Rect Top(Rect rect, float value)`
+- `static Rect Bottom(Rect rect, float value)`
+
+### `UiKeyBindings` — UI Layout (`Abysmal.Framework.UI.Layout`), static
+- `static bool IsDown(KeyBindingDef? def)`
+- `static bool IsEvent(Event? current, KeyBindingDef? def)`
+- `static bool QueueOrder { get; }`, `static bool Increment10x { get; }`, `static bool Increment100x { get; }`
+- `static string? BoundKeyLabel(KeyBindingDef? def)`
+- `static bool SelectMultiple { get; }`, `static bool HorizontalScroll { get; }`
+
+Parity note: `UiScrollRules` and `UiInset` are byte-identical to the Ordered Work originals apart from the namespace move. `UiKeyBindings` keeps identical member names and signatures but widens `internal` to `public` on the type and its members, which is required because Ordered Work consumes them across the assembly boundary; no behavior changed.
+
+Slice 2 unit A validation: `dotnet build Source/Abysmal.Framework.csproj -c Release` 0 warnings / 0 errors; pure tests 11/11 PASS (8 slice 1 + 3 new `UiScrollRules` cases). `UiInset`/`UiKeyBindings` are RimWorld-bound UI helpers and are covered by the framework build rather than the pure test project.
+

@@ -6,7 +6,7 @@
 
 1. `[h2]Abysmal Framework[/h2]` title and one-line pitch.
 2. Three bullets.
-3. What it provides (slice 1): Core helpers, UI layout leaf types, localization keys, tests.
+3. What it provides (slice 1 + slice 2): Core helpers, UI layout leaf types, scroll and drag UI helpers, localization keys, tests.
 4. Install.
 5. Using it from another mod.
 6. Development status.
@@ -26,11 +26,11 @@ Shared library for Abysmal mods: reusable UI leaf types and RimWorld-free file, 
 
 ```text
 [list][*]Pure Core helpers for atomic JSON records, save-name validation and cleanup paths, with no RimWorld or Unity references.
-[*]UI leaf types for layout spacing, colors, borders, name fields and validation.
+[*]UI leaf types for layout spacing, colors, borders, name fields and validation, plus scroll and drag UI helpers.
 [*]One shared DLL: dependent mods declare a dependency instead of bundling their own copy.[/list]
 ```
 
-## What it provides (slice 1)
+## What it provides (slice 1 + slice 2)
 
 ```text
 [h2]What it provides[/h2]
@@ -38,14 +38,22 @@ Shared library for Abysmal mods: reusable UI leaf types and RimWorld-free file, 
 [list][*]AtomicJsonRecordStore — atomic JSON record store with backup, schema bounds and normalize hooks.
 [*]SaveNameRules, SaveNameValidation, SaveNameError — exact save-name validation.
 [*]CleanupPathRules and CleanupNameRules — fixed path validation and collision-free backup timestamps.
-[*]LibraryRowRules — name, date and tooltip row formatting.[/list]
+[*]LibraryRowRules — name, date and tooltip row formatting.
+[*]UiScrollRules — scroll axis, wheel step, clamping, wheel-owner resolution, viewport gutters and thumb geometry rules.[/list]
 [b]UI layout leaf types[/b] (Abysmal.Framework.UI.Layout):
 [list][*]UiSpacing — shared spacing, sizing, column and control constants.
 [*]UiColors — shared color tokens.
 [*]UiBorder, UiBorderStyle, UiBorderLayer, UiBorderPrecedence — border thickness and precedence.
-[*]UiValidation / SaveNameFieldRules, UiNameField and UiText — name field, validation state and text helper.[/list]
+[*]UiValidation / SaveNameFieldRules, UiNameField and UiText — name field, validation state and text helper.
+[*]UiInset — inset rectangle helpers.[/list]
+[b]Scroll and drag UI helpers[/b] (Abysmal.Framework.UI.Layout):
+[list][*]UiScrollPane, WorkGridScrollView — shared scroll pane layout, tracks, thumbs and wheel handling.
+[*]UiDragState, UiDragResult, UiDragTarget — drag lifecycle and target tracking.
+[*]UiDragGhost, UiDragMidpoint, UiDragGap, UiDragCardLayout, UiDragLane, UiDragCardGesture, UiDragPaintGesture, UiCardPreview — drag ghost, gap, card layout and preview rules.
+[*]UiDragList, UiDragPriority, UiDragToggle — drag-reorder list, block priority and toggle drag.
+[*]UiKeyBindings — key binding helpers for multi-select and horizontal scroll.[/list]
 [b]Localization:[/b] five Abysmal.Framework.Name.Error.* keys (Empty, ControlCharacter, InvalidCharacter, ReservedDeviceName, TrailingDotOrSpace) with English, Spanish and Spanish (Latin America) parity.
-[b]Tests:[/b] 8 pure tests covering the Core helpers and UI validation, run without the game assemblies.
+[b]Tests:[/b] 11 pure tests covering the Core helpers, UI validation and UiScrollRules, run without the game assemblies.
 ```
 
 ## Install
@@ -69,7 +77,7 @@ Dependent mods declare modDependencies and loadAfter on Abysmal683.AbysmalFramew
 
 ```text
 [h2]Development status[/h2]
-Slice 1 (version 0.1.0) is implemented and already consumed by an Abysmal mod. Slice 2 is planned and not started: wider UI pieces such as UiScrollPane and the UiDrag* drag helpers. Change notes will be added per version as releases ship.
+Version 0.2.0. Slice 1 (version 0.1.0) Core helpers and UI layout leaf types are implemented and already consumed by an Abysmal mod. Slice 2 (version 0.2.0) shipped the layout constants, scroll helpers (UiScrollRules, UiScrollPane, WorkGridScrollView) and drag helpers (UiDragGhost, UiDragState, UiDragPriority, UiDragToggle, UiDragList), plus UiInset and UiKeyBindings. Version change notes are kept in CHANGELOG.md in the repository.
 ```
 
 ## Links
@@ -98,13 +106,13 @@ Slice 1 (version 0.1.0) is implemented and already consumed by an Abysmal mod. S
 |---|---:|
 | Title and pitch | 200 |
 | Three bullets | 330 |
-| What it provides | 1,100 |
+| What it provides | 2,150 |
 | Install | 480 |
 | Using it from another mod | 400 |
-| Development status | 320 |
+| Development status | 470 |
 | Links | 130 |
 | Credits and transparency | 780 |
-| **Total** | **about 3,740 of the 8,000-byte description limit** |
+| **Total** | **about 4,600 of the 8,000-byte description limit** |
 
 ## BBCode note
 

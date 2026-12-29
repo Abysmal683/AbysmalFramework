@@ -126,7 +126,7 @@ Use a non-private reference to the Framework DLL at `D:\RimWorld_ModProjects\Aby
 ## 5. Frozen tests / validation evidence
 
 - Framework build: 0 warnings / 0 errors.
-- Pure tests: 8/8 PASS in `Tests/Abysmal.Framework.Tests` (SaveNameRules, SaveNameFieldRules new error keys, AtomicJsonRecordStore roundtrip/backup/schema/LoadAll, CleanupPathRules, CleanupNameRules, LibraryRowRules).
+- Pure tests: 11/11 PASS in `Tests/Abysmal.Framework.Tests` (slice 1: SaveNameRules, SaveNameFieldRules new error keys, AtomicJsonRecordStore roundtrip/backup/recovery, unsupported schema rejection, LoadAll ignoring backups, CleanupPathRules, CleanupNameRules, LibraryRowRules; slice 2 `UiScrollRules`: wheel axis/steps/clamping, nested wheel owners, viewport gutters/overflow/thumbs).
 - Localization parity: 5/5/5 keys EN/ES/ESLat.
 - No Ordered Work files were edited when creating this slice; migration/dependency refactor and removing duplicates/moved keys belong to the Ordered Work session.
 

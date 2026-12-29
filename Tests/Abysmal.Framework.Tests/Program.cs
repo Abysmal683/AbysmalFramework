@@ -2,6 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Xml.Linq;
 using Abysmal.Framework.Core;
 using Abysmal.Framework.UI.Layout;
 
@@ -31,6 +35,12 @@ namespace Abysmal.Framework.Tests
             Run("UiScrollRules resolves wheel axis, steps and clamping", TestUiScrollRulesWheelAndClamp);
             Run("UiScrollRules resolves nested wheel owners", TestUiScrollRulesWheelOwner);
             Run("UiScrollRules resolves viewport gutters, overflow and thumbs", TestUiScrollRulesViewportAndThumbs);
+            Run("Contract: About.xml identity", TestContractAboutIdentity);
+            Run("Contract: Source/Core stays RimWorld-free", TestContractCorePurity);
+            Run("Contract: localization parity for name error keys", TestContractLocalizationParity);
+            Run("Contract: csproj output and non-private references", TestContractCsprojInvariants);
+            Run("Contract: slice 2 files, namespaces and public types", TestContractSlice2Surface);
+            Run("Contract: Source has no OrderedWork references", TestContractSourceHasNoOrderedWorkReferences);
 
             if (failures > 0)
             {
@@ -490,6 +500,394 @@ namespace Abysmal.Framework.Tests
             AssertEqual(90f, UiScrollRules.ThumbOffset(10f, 100f, 20f, 50f, 50f));
             AssertEqual(50f, UiScrollRules.ThumbOffset(10f, 100f, 20f, 25f, 50f));
             AssertEqual(10f, UiScrollRules.ThumbOffset(10f, 100f, 20f, 10f, 0f));
+        }
+
+        private static string repoRoot;
+
+        private static readonly string[] LocalizationKeys =
+        {
+            "Abysmal.Framework.Name.Error.Empty",
+            "Abysmal.Framework.Name.Error.ControlCharacter",
+            "Abysmal.Framework.Name.Error.InvalidCharacter",
+            "Abysmal.Framework.Name.Error.ReservedDeviceName",
+            "Abysmal.Framework.Name.Error.TrailingDotOrSpace"
+        };
+
+        private static string RepoRoot()
+        {
+            if (repoRoot != null)
+            {
+                return repoRoot;
+            }
+            DirectoryInfo dir = new DirectoryInfo(AppContext.BaseDirectory);
+            while (dir != null)
+            {
+                if (File.Exists(Path.Combine(dir.FullName, "About", "About.xml")))
+                {
+                    repoRoot = dir.FullName;
+                    return repoRoot;
+                }
+                dir = dir.Parent;
+            }
+            throw new Exception("Could not find repository root containing About/About.xml from "
+                + AppContext.BaseDirectory);
+        }
+
+        private static string ElementValue(XElement root, string localName)
+        {
+            XElement element = root.Elements().FirstOrDefault(e => e.Name.LocalName == localName);
+            return element == null ? null : element.Value.Trim();
+        }
+
+        private static void TestContractAboutIdentity()
+        {
+            string path = Path.Combine(RepoRoot(), "About", "About.xml");
+            Assert(File.Exists(path), "About/About.xml missing: " + path);
+            XDocument doc = XDocument.Parse(File.ReadAllText(path));
+            XElement root = doc.Root;
+            Assert(root != null, "About.xml has no root element");
+            AssertEqual("Abysmal683.AbysmalFramework", ElementValue(root, "packageId"));
+            AssertEqual("Abysmal Framework", ElementValue(root, "name"));
+            AssertEqual("Abysmal683", ElementValue(root, "author"));
+            Assert(!string.IsNullOrWhiteSpace(ElementValue(root, "modVersion")),
+                "modVersion must be non-empty");
+            Assert(!string.IsNullOrWhiteSpace(ElementValue(root, "downloadUrl")),
+                "downloadUrl must be present");
+            XElement versions = root.Elements().FirstOrDefault(e => e.Name.LocalName == "supportedVersions");
+            Assert(versions != null, "supportedVersions missing");
+            List<string> supported = versions.Elements()
+                .Where(e => e.Name.LocalName == "li")
+                .Select(e => e.Value.Trim())
+                .ToList();
+            Assert(supported.Contains("1.7"), "supportedVersions must include 1.7");
+        }
+
+        private static string StripComments(string source)
+        {
+            StringBuilder builder = new StringBuilder(source.Length);
+            int i = 0;
+            while (i < source.Length)
+            {
+                char c = source[i];
+                char next = i + 1 < source.Length ? source[i + 1] : '\0';
+                if (c == '/' && next == '/')
+                {
+                    while (i < source.Length && source[i] != '\n')
+                    {
+                        i++;
+                    }
+                    continue;
+                }
+                if (c == '/' && next == '*')
+                {
+                    i += 2;
+                    while (i < source.Length && !(source[i] == '*' && i + 1 < source.Length && source[i + 1] == '/'))
+                    {
+                        i++;
+                    }
+                    if (i < source.Length)
+                    {
+                        i += 2;
+                    }
+                    builder.Append(' ');
+                    continue;
+                }
+                if (c == '"')
+                {
+                    builder.Append(c);
+                    i++;
+                    while (i < source.Length)
+                    {
+                        builder.Append(source[i]);
+                        if (source[i] == '\\' && i + 1 < source.Length)
+                        {
+                            i++;
+                            builder.Append(source[i]);
+                            i++;
+                            continue;
+                        }
+                        if (source[i] == '"')
+                        {
+                            i++;
+                            break;
+                        }
+                        i++;
+                    }
+                    continue;
+                }
+                builder.Append(c);
+                i++;
+            }
+            return builder.ToString();
+        }
+
+        private static string FindCoreForbiddenToken(string source)
+        {
+            string stripped = StripComments(source);
+            Match match = Regex.Match(stripped, @"\b(Verse|RimWorld|UnityEngine)\b");
+            return match.Success ? match.Value : null;
+        }
+
+        private static void TestContractCorePurity()
+        {
+            string coreDir = Path.Combine(RepoRoot(), "Source", "Core");
+            Assert(Directory.Exists(coreDir), "Source/Core missing: " + coreDir);
+            string[] files = Directory.GetFiles(coreDir, "*.cs");
+            Assert(files.Length > 0, "Source/Core has no source files");
+            foreach (string file in files)
+            {
+                string token = FindCoreForbiddenToken(File.ReadAllText(file));
+                Assert(token == null, Path.GetFileName(file) + " references forbidden token '" + token + "'");
+            }
+
+            AssertEqual("Verse", FindCoreForbiddenToken("using Verse;\ninternal sealed class X { }"));
+            AssertEqual("RimWorld", FindCoreForbiddenToken("using RimWorld;\ninternal sealed class X { }"));
+            AssertEqual("UnityEngine", FindCoreForbiddenToken("using UnityEngine;\ninternal sealed class X { }"));
+            AssertEqual("UnityEngine", FindCoreForbiddenToken("internal sealed class X { UnityEngine.Vector2 v; }"));
+            AssertEqual("RimWorld", FindCoreForbiddenToken("internal sealed class X { RimWorld.Pawn p; }"));
+            Assert(FindCoreForbiddenToken("/// <summary>stays independent from UnityEngine.</summary>\ninternal sealed class X { }")
+                == null, "XML doc comments are tolerated");
+            Assert(FindCoreForbiddenToken("// Verse.RimWorld note\n/* UnityEngine.Vector2 */\ninternal sealed class X { }")
+                == null, "line and block comments are tolerated");
+        }
+
+        private static List<string> CollectLocalizationKeyErrors(XDocument doc)
+        {
+            List<string> errors = new List<string>();
+            XElement root = doc.Root;
+            if (root == null || root.Name.LocalName != "LanguageData")
+            {
+                errors.Add("missing LanguageData root");
+                return errors;
+            }
+            List<XElement> entries = root.Elements().ToList();
+            List<string> names = entries.Select(e => e.Name.LocalName).ToList();
+            foreach (IGrouping<string, string> group in names.GroupBy(n => n))
+            {
+                if (group.Count() > 1)
+                {
+                    errors.Add("duplicate key " + group.Key + " x" + group.Count());
+                }
+            }
+            foreach (string key in LocalizationKeys)
+            {
+                int count = names.Count(n => string.Equals(n, key, StringComparison.Ordinal));
+                if (count != 1)
+                {
+                    errors.Add("key " + key + " expected once but found " + count);
+                }
+            }
+            foreach (XElement entry in entries)
+            {
+                if (string.IsNullOrWhiteSpace(entry.Value))
+                {
+                    errors.Add("empty value for " + entry.Name.LocalName);
+                }
+            }
+            return errors;
+        }
+
+        private static void TestContractLocalizationParity()
+        {
+            foreach (string language in new[] { "English", "Spanish", "SpanishLatin" })
+            {
+                string path = Path.Combine(RepoRoot(), "Languages", language, "Keyed", "Abysmal.Framework.xml");
+                Assert(File.Exists(path), "localization file missing: " + path);
+                List<string> errors = CollectLocalizationKeyErrors(XDocument.Parse(File.ReadAllText(path)));
+                Assert(errors.Count == 0, language + ": " + string.Join("; ", errors));
+            }
+
+            XDocument missing = XDocument.Parse(
+                "<LanguageData><Abysmal.Framework.Name.Error.Empty>x</Abysmal.Framework.Name.Error.Empty></LanguageData>");
+            Assert(CollectLocalizationKeyErrors(missing).Count > 0, "missing keys are detected");
+            XDocument duplicate = XDocument.Parse(
+                "<LanguageData>"
+                + "<Abysmal.Framework.Name.Error.Empty>a</Abysmal.Framework.Name.Error.Empty>"
+                + "<Abysmal.Framework.Name.Error.Empty>b</Abysmal.Framework.Name.Error.Empty>"
+                + "</LanguageData>");
+            Assert(CollectLocalizationKeyErrors(duplicate).Count > 0, "duplicate keys are detected");
+        }
+
+        private static List<string> CollectCsprojErrors(XDocument doc)
+        {
+            List<string> errors = new List<string>();
+            string outputPath = doc.Descendants()
+                .Where(e => e.Name.LocalName == "OutputPath")
+                .Select(e => e.Value.Trim())
+                .FirstOrDefault();
+            if (!string.Equals(outputPath, @"..\Assemblies", StringComparison.Ordinal))
+            {
+                errors.Add("OutputPath expected '..\\Assemblies' but got '" + outputPath + "'");
+            }
+            string assemblyName = doc.Descendants()
+                .Where(e => e.Name.LocalName == "AssemblyName")
+                .Select(e => e.Value.Trim())
+                .FirstOrDefault();
+            if (!string.Equals(assemblyName, "Abysmal.Framework", StringComparison.Ordinal))
+            {
+                errors.Add("AssemblyName expected 'Abysmal.Framework' but got '" + assemblyName + "'");
+            }
+            List<XElement> references = doc.Descendants()
+                .Where(e => e.Name.LocalName == "Reference")
+                .ToList();
+            if (references.Count == 0)
+            {
+                errors.Add("no RimWorld references declared");
+            }
+            foreach (XElement reference in references)
+            {
+                XAttribute include = reference.Attribute("Include");
+                string label = include == null ? "<unnamed>" : include.Value;
+                XElement privateFlag = reference.Elements()
+                    .FirstOrDefault(e => e.Name.LocalName == "Private");
+                if (privateFlag == null
+                    || !string.Equals(privateFlag.Value.Trim(), "false", StringComparison.OrdinalIgnoreCase))
+                {
+                    errors.Add("reference " + label + " must declare <Private>false</Private>");
+                }
+            }
+            return errors;
+        }
+
+        private static void TestContractCsprojInvariants()
+        {
+            string path = Path.Combine(RepoRoot(), "Source", "Abysmal.Framework.csproj");
+            Assert(File.Exists(path), "Source/Abysmal.Framework.csproj missing: " + path);
+            List<string> errors = CollectCsprojErrors(XDocument.Parse(File.ReadAllText(path)));
+            Assert(errors.Count == 0, string.Join("; ", errors));
+
+            XDocument broken = XDocument.Parse(
+                "<Project><PropertyGroup><OutputPath>bin</OutputPath>"
+                + "<AssemblyName>Wrong</AssemblyName></PropertyGroup>"
+                + "<ItemGroup><Reference Include=\"RimWorld\"><HintPath>x</HintPath></Reference>"
+                + "</ItemGroup></Project>");
+            Assert(CollectCsprojErrors(broken).Count >= 3, "csproj guard detects broken output and private copy");
+        }
+
+        private static void AssertSlice2File(string relativePath, string expectedNamespace, string[] expectedTypes)
+        {
+            string path = Path.Combine(RepoRoot(), relativePath.Replace('/', Path.DirectorySeparatorChar));
+            Assert(File.Exists(path), "slice 2 source file missing: " + relativePath);
+            string stripped = StripComments(File.ReadAllText(path));
+            bool hasNamespace = Regex.IsMatch(stripped,
+                @"^\s*namespace\s+" + Regex.Escape(expectedNamespace) + @"\b", RegexOptions.Multiline);
+            Assert(hasNamespace, relativePath + " must declare namespace " + expectedNamespace);
+            foreach (string expectedType in expectedTypes)
+            {
+                string[] parts = expectedType.Split(' ');
+                string kind = parts[0];
+                string name = parts[1];
+                string pattern = @"\bpublic\s+(?:(?:static|sealed|readonly|abstract)\s+)*"
+                    + kind + @"\s+" + Regex.Escape(name) + @"\b";
+                Assert(Regex.IsMatch(stripped, pattern),
+                    relativePath + " must declare public " + expectedType);
+            }
+        }
+
+        private static void TestContractSlice2Surface()
+        {
+            AssertSlice2File("Source/Core/UiScrollRules.cs", "Abysmal.Framework.Core", new[]
+            {
+                "enum ScrollAxis",
+                "struct ScrollRegion",
+                "struct ScrollWheelTarget",
+                "struct ScrollViewportLayout",
+                "struct ScrollOverflow",
+                "class UiScrollRules"
+            });
+            AssertSlice2File("Source/UI/Layout/UiInset.cs", "Abysmal.Framework.UI.Layout", new[]
+            {
+                "class UiInset"
+            });
+            AssertSlice2File("Source/UI/Layout/UiKeyBindings.cs", "Abysmal.Framework.UI.Layout", new[]
+            {
+                "class UiKeyBindings"
+            });
+            AssertSlice2File("Source/UI/Layout/UiDragGhost.cs", "Abysmal.Framework.UI.Layout", new[]
+            {
+                "enum UiDragAxis",
+                "class UiDragMidpoint",
+                "class UiDragGap",
+                "class UiDragCardLayout",
+                "class UiDragLane",
+                "class UiDragCardGesture",
+                "class UiDragPaintGesture",
+                "class UiCardPreview",
+                "class UiDragGhost"
+            });
+            AssertSlice2File("Source/UI/Layout/UiDragPriority.cs", "Abysmal.Framework.UI.Layout", new[]
+            {
+                "class UiDragPriority"
+            });
+            AssertSlice2File("Source/UI/Layout/UiDragToggle.cs", "Abysmal.Framework.UI.Layout", new[]
+            {
+                "class UiDragToggle"
+            });
+            AssertSlice2File("Source/UI/Layout/UiDragState.cs", "Abysmal.Framework.UI.Layout", new[]
+            {
+                "struct UiDragTarget",
+                "struct UiDragResult",
+                "class UiDragRelease",
+                "class UiDragState"
+            });
+            AssertSlice2File("Source/UI/Layout/UiDragList.cs", "Abysmal.Framework.UI.Layout", new[]
+            {
+                "class UiDragList"
+            });
+            AssertSlice2File("Source/UI/Layout/UiScrollPane.cs", "Abysmal.Framework.UI.Layout", new[]
+            {
+                "class UiScrollPane",
+                "struct Frame"
+            });
+            AssertSlice2File("Source/UI/Layout/WorkGridScrollView.cs", "Abysmal.Framework.UI.Layout", new[]
+            {
+                "class WorkGridScrollView"
+            });
+        }
+
+        private static void CollectSourceFiles(string directory, List<string> results)
+        {
+            results.AddRange(Directory.GetFiles(directory));
+            foreach (string child in Directory.GetDirectories(directory))
+            {
+                string name = Path.GetFileName(child);
+                if (string.Equals(name, "obj", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(name, "bin", StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+                CollectSourceFiles(child, results);
+            }
+        }
+
+        private static string FindOrderedWorkToken(string source)
+        {
+            foreach (string token in new[] { "OrderedWork.Core", "OrderedWorkMod", "OrderedWorkText" })
+            {
+                if (source.Contains(token))
+                {
+                    return token;
+                }
+            }
+            return null;
+        }
+
+        private static void TestContractSourceHasNoOrderedWorkReferences()
+        {
+            string sourceDir = Path.Combine(RepoRoot(), "Source");
+            Assert(Directory.Exists(sourceDir), "Source missing: " + sourceDir);
+            List<string> files = new List<string>();
+            CollectSourceFiles(sourceDir, files);
+            Assert(files.Count > 0, "no files discovered under Source");
+            foreach (string file in files)
+            {
+                string token = FindOrderedWorkToken(File.ReadAllText(file));
+                Assert(token == null, "forbidden token '" + token + "' in " + file);
+            }
+            Assert(FindOrderedWorkToken("OrderedWorkMod.DebugLog(\"x\");") == "OrderedWorkMod",
+                "OrderedWork token guard detects references");
+            Assert(FindOrderedWorkToken("Abysmal.Framework.Core.UiScrollRules") == null,
+                "clean source has no OrderedWork tokens");
         }
     }
 }

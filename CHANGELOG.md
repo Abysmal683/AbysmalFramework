@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.2.0] - 2026-12-28
 
 Slice 2 extraction from Ordered Work; additive, with the slice 1 public API unchanged.
+Published on the Steam Workshop on 2026-12-29 (item `3865877972`).
 
 ### Added
 

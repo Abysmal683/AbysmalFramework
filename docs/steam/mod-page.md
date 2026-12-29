@@ -97,7 +97,8 @@ Version 0.2.0. Slice 1 (version 0.1.0) Core helpers and UI layout leaf types are
 [*]It does not bundle third-party code, DLLs or assets, and dependent mods do not bundle a copy of this DLL.
 [*]No telemetry, no network access, no runtime downloads.
 [*]Verify it yourself: read the repository history and run pwsh scripts/verify.ps1.
-[*]Issues and pull requests are welcome under CONTRIBUTING.md.[/list]
+[*]Issues and pull requests are welcome under CONTRIBUTING.md.
+[*]Feedback, bug reports and ideas to improve this library are welcome: comment on this page or open an issue at https://github.com/Abysmal683/AbysmalFramework/issues.[/list]
 ```
 
 ## Byte budget
@@ -111,8 +112,8 @@ Version 0.2.0. Slice 1 (version 0.1.0) Core helpers and UI layout leaf types are
 | Using it from another mod | 400 |
 | Development status | 470 |
 | Links | 130 |
-| Credits and transparency | 850 |
-| **Total** | **about 4,700 of the 8,000-byte description limit** |
+| Credits and transparency | 980 |
+| **Total** | **about 4,850 of the 8,000-byte description limit** |
 
 ## BBCode note
 

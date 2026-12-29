@@ -91,8 +91,8 @@ Version 0.2.0. Slice 1 (version 0.1.0) Core helpers and UI layout leaf types are
 
 ```text
 [h2]Credits and transparency[/h2]
-[list][*]Author: Abysmal683. MIT licence.
-[*]Built by Abysmal683 with AI assistance (specification-first tasks, test-first changes and a verification suite); every decision and review is the maintainer's.
+[list][*]Author: Abysmal683. MIT licence for code and assets.
+[*]Built by Abysmal683 with AI assistance (el Gentleman, Organic Driven Development: specification-first tasks, test-first changes and a verification suite); every decision and review is the maintainer's.
 [*]A library only: no gameplay rules, no items, buildings or creatures.
 [*]It does not bundle third-party code, DLLs or assets, and dependent mods do not bundle a copy of this DLL.
 [*]No telemetry, no network access, no runtime downloads.
@@ -111,8 +111,8 @@ Version 0.2.0. Slice 1 (version 0.1.0) Core helpers and UI layout leaf types are
 | Using it from another mod | 400 |
 | Development status | 470 |
 | Links | 130 |
-| Credits and transparency | 780 |
-| **Total** | **about 4,600 of the 8,000-byte description limit** |
+| Credits and transparency | 850 |
+| **Total** | **about 4,700 of the 8,000-byte description limit** |
 
 ## BBCode note
 

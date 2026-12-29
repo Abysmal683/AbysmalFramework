@@ -43,6 +43,7 @@ Three standalone gameplay mods form the suite: Work & Clothes (OrderedWork), Sec
 - Tests: `dotnet run --project Tests/Abysmal.Framework.Tests/Abysmal.Framework.Tests.csproj`
 - Verify: `pwsh scripts/verify.ps1` runs the Release build, the console tests, the localization parity check and the tooling regression suite (`sh Tests/tooling/dev-tooling.test.sh`); set `ABYSMALFRAMEWORK_RIMWORLD_DIR` to override `RimWorldDir`.
 - Activate the structural pre-commit hook once per clone: `git config core.hooksPath .githooks`. The hook never builds or runs the game; it checks staged whitespace, `bin/`/`obj/` output and conflict markers.
+- Install and development how-to: [`docs/how-to/install.md`](docs/how-to/install.md) and [`docs/how-to/develop.md`](docs/how-to/develop.md).
 
 ## 3. What belongs in the framework
 

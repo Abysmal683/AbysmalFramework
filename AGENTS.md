@@ -19,6 +19,7 @@ inside OrderedWork.
 - Hook activation: `git config core.hooksPath .githooks` (structural pre-commit checks only; no build, no game).
 - `RimWorldDir` defaults to `D:\SteamLibrary\steamapps\common\RimWorld`; override with `-p:RimWorldDir=...`.
 - Build output goes to `Assemblies/` (ignored by git).
+- How-to: `docs/how-to/develop.md` (build, test, verify, hooks, deploy) and `docs/how-to/install.md` (manual copy into `RimWorld/Mods/AbysmalFramework`).
 
 ## Conventions
 

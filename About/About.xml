@@ -2,13 +2,13 @@
 <ModMetaData>
   <name>Abysmal Framework</name>
   <author>Abysmal683</author>
+  <url>https://github.com/Abysmal683/AbysmalFramework</url>
   <packageId>Abysmal683.AbysmalFramework</packageId>
   <modVersion>0.2.0</modVersion>
   <supportedVersions>
     <li>1.7</li>
   </supportedVersions>
   <description>Shared UI and generic infrastructure for Abysmal mods. Contains reusable layout/spacing/color/name-field and scroll/drag UI helpers plus RimWorld-free JSON/name/cleanup utilities; no gameplay rules.</description>
-  <downloadUrl>https://github.com/Abysmal683/AbysmalFramework</downloadUrl>
   <loadAfter>
     <li>Ludeon.RimWorld</li>
   </loadAfter>

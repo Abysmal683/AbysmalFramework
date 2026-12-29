@@ -17,6 +17,10 @@ Slice 2 extraction from Ordered Work; additive, with the slice 1 public API unch
 - Accessibility widenings from `internal` to `public` so dependent mods can consume the types across the assembly boundary: `UiKeyBindings`, `UiScrollPane`, `WorkGridScrollView`.
 - Pure tests: three `UiScrollRules` cases added (suite 8 -> 11), plus six file-based contract guards (About.xml identity, Source/Core RimWorld-free scan, localization parity, csproj invariants, slice 2 surface, no OrderedWork references in Source), taking the pure suite from 8 to 17 cases (all passing).
 
+### Fixed
+
+- `About/About.xml` uses the valid top-level `<url>` element for the repository link instead of the invalid top-level `<downloadUrl>` (RimWorld logged `XML error: <downloadUrl>... doesn't correspond to any field in type ModMetaDataInternal`); `downloadUrl`/`steamWorkshopUrl` are only valid inside `modDependencies` entries.
+
 ## [0.1.0] - 2026-12-25
 
 ### Added

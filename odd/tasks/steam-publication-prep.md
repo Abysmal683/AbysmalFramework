@@ -17,6 +17,8 @@ S5. Publication risks from the reference: Workshop preview thumbnail is About/Pr
 
 S6. Nothing is uploaded to Steam Workshop without explicit owner authorization; no OrderedWork file is modified by this feature.
 
+S9. Owner report (verbatim, 2026-12-29): "revisa el debug, me salto algo al abrir en dev mode la seccions de mods." Log evidence: Player.log line 289/921 ERROR [Verse] XML error: <downloadUrl>https://github.com/Abysmal683/AbysmalFramework</downloadUrl> doesn't correspond to any field in type ModMetaDataInternal; line 311 WARN Mod Ordered Work dependency (Abysmal683.AbysmalFramework) needs to have <downloadUrl> and/or <steamWorkshopUrl> specified. Reference shape (workshop mod About.xml): top-level <url> is valid; <steamWorkshopUrl> and <downloadUrl> are valid only inside a <modDependencies><li> entry.
+
 S8. Owner instruction (verbatim, 2026-12-29): "actualiza documentacion y procede con el modIcon"
 
 S7. Owner preview brief (verbatim, 2026-12-29): "manda al otro agente de este workspace que desarrolle el preview png. puede tener en su diseno algo que represente su proposito que seria los marcos y modulos estandarizados, y si agregara una marca personal, seria mi buho que ya te subo una copia de el como referencia, pero seria simplificarlo a algo mas minimalista. la imagen de mi buho esta en steam/raw, llamado buho_sin_fondo.png"
@@ -26,6 +28,7 @@ Reference image: docs/steam/raw/buho_sin_fondo.png (owner owl artwork, untracked
 
 T1 | S4 | writer | done | docs/steam/mod-page.md (111 lines, 4747 bytes), docs/steam/README.md, docs/steam/raw/.gitignore + README.md, docs/steam/final/README.md
 T2 | S4 | owner | approve the generated Preview.png and ModIcon.png artwork before upload
+T7 | S4,S9 | writer | fix the invalid top-level <downloadUrl> in About.xml: RimWorld 1.7 logs "XML error: <downloadUrl>... doesn't correspond to any field in type ModMetaDataInternal"; use <url> at top level and keep dependency-only downloadUrl/steamWorkshopUrl inside modDependencies entries
 T6 | S4,S8 | writer | done | About/ModIcon.png 32x32 RGB sRGB (2,111 bytes, sha256 dc6a274d...) + byte-identical docs/steam/final/ModIcon.png; generator docs/steam/tools/generate-preview.py now emits Preview + ModIcon in one deterministic run (16x supersample; Preview hash unchanged 387891d7...); docs/steam/README.md, final/README.md and raw/README.md refreshed (no pending artwork)
 T5 | S4,S7 | writer | done | About/Preview.png 512x512 RGB sRGB (71,052 bytes, sha256 387891d7...), byte-identical copy docs/steam/final/Preview.png, generator docs/steam/tools/generate-preview.py (Pillow, deterministic), docs/steam/README.md + final/README.md status updated; design: 3x3 identical rounded cards + minimalist owl emblem (violet rim, gold eyes/beak) on an abyssal background, no text, legible at 64-128 px
 T3 | S4,S5 | parent | verify Workshop upload exclusion list and page copy size; record evidence

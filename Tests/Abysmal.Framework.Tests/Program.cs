@@ -551,8 +551,12 @@ namespace Abysmal.Framework.Tests
             AssertEqual("Abysmal683", ElementValue(root, "author"));
             Assert(!string.IsNullOrWhiteSpace(ElementValue(root, "modVersion")),
                 "modVersion must be non-empty");
-            Assert(!string.IsNullOrWhiteSpace(ElementValue(root, "downloadUrl")),
-                "downloadUrl must be present");
+            Assert(!string.IsNullOrWhiteSpace(ElementValue(root, "url")),
+                "url must be present");
+            Assert(root.Elements().FirstOrDefault(e => e.Name.LocalName == "downloadUrl") == null,
+                "About.xml must not have a top-level downloadUrl (invalid ModMetaData field; use url)");
+            Assert(root.Elements().FirstOrDefault(e => e.Name.LocalName == "steamWorkshopUrl") == null,
+                "About.xml must not have a top-level steamWorkshopUrl (invalid ModMetaData field; use url)");
             XElement versions = root.Elements().FirstOrDefault(e => e.Name.LocalName == "supportedVersions");
             Assert(versions != null, "supportedVersions missing");
             List<string> supported = versions.Elements()

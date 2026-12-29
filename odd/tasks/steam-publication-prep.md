@@ -35,6 +35,7 @@ T5 | S4,S7 | writer | done | About/Preview.png 512x512 RGB sRGB (71,052 bytes, s
 T3 | S4,S5 | parent | verify Workshop upload exclusion list and page copy size; record evidence
 T4 | S6 | owner | published | item 3865877972 (https://steamcommunity.com/sharedfiles/filedetails/?id=3865877972) published 2026-12-29 from RimWorld; package 9 files / 152,009 bytes; `About/PublishedFileId.txt` (`3865877972`, 10 bytes) tracked in `About/`; page Description (paste `docs/steam/mod-page.md`) and 0.2.0 change notes (`CHANGELOG.md`) still pending owner edit
 T10 | S4 | cosmetic | done | docs/steam/mod-page.md Localization line drops the ".*" wildcard ("five Abysmal.Framework.Name.Error keys") because the live Steam page auto-linkified "Abysmal.Framework.Name.Error.*" into a bogus link; owner must edit the live Workshop Description (item 3865877972) and remove the ".*" after Abysmal.Framework.Name.Error
+T11 | S4 | cosmetic | done | Dropping the "*" wildcard was NOT enough: Steam still auto-linkified the dotted token (linkfilter u=http://&quot;Abysmal.Framework.Name.Error&quot;) even quoted. docs/steam/mod-page.md "What it provides" now avoids any dotted identifier run: "[b]Localization:[/b] five framework name-error keys (suffixes Empty, ControlCharacter, InvalidCharacter, ReservedDeviceName, TrailingDotOrSpace) with English, Spanish and Spanish (Latin America) parity." Owner must paste this no-dots Localization line into the live Workshop Description (item 3865877972) instead of pasting the old dotted wording
 
 ## Log
 

@@ -15,7 +15,7 @@ Slice 2 extraction from Ordered Work; additive, with the slice 1 public API unch
 - Scroll helpers: `UiScrollPane`, `WorkGridScrollView`.
 - Additive coupling hooks, all default-identical when unset: `UiDragGhost.DestinationBodyProvider`, `UiDragGhost.WorkControlDestinationBodyProvider`, `UiDragState.Log`, `UiDragList.MoveTargetIndex`.
 - Accessibility widenings from `internal` to `public` so dependent mods can consume the types across the assembly boundary: `UiKeyBindings`, `UiScrollPane`, `WorkGridScrollView`.
-- Pure tests: three `UiScrollRules` cases added, taking the suite from 8 to 11 cases (all passing).
+- Pure tests: three `UiScrollRules` cases added (suite 8 -> 11), plus six file-based contract guards (About.xml identity, Source/Core RimWorld-free scan, localization parity, csproj invariants, slice 2 surface, no OrderedWork references in Source), taking the pure suite from 8 to 17 cases (all passing).
 
 ## [0.1.0] - 2026-12-25
 

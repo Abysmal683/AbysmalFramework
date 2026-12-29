@@ -126,7 +126,7 @@ Use a non-private reference to the Framework DLL at `D:\RimWorld_ModProjects\Aby
 ## 5. Frozen tests / validation evidence
 
 - Framework build: 0 warnings / 0 errors.
-- Pure tests: 11/11 PASS in `Tests/Abysmal.Framework.Tests` (slice 1: SaveNameRules, SaveNameFieldRules new error keys, AtomicJsonRecordStore roundtrip/backup/recovery, unsupported schema rejection, LoadAll ignoring backups, CleanupPathRules, CleanupNameRules, LibraryRowRules; slice 2 `UiScrollRules`: wheel axis/steps/clamping, nested wheel owners, viewport gutters/overflow/thumbs).
+- Pure tests: 17/17 PASS in `Tests/Abysmal.Framework.Tests` (slice 1: SaveNameRules, SaveNameFieldRules new error keys, AtomicJsonRecordStore roundtrip/backup/recovery, unsupported schema rejection, LoadAll ignoring backups, CleanupPathRules, CleanupNameRules, LibraryRowRules; slice 2 `UiScrollRules`: wheel axis/steps/clamping, nested wheel owners, viewport gutters/overflow/thumbs; 6 file-based contract guards: About.xml identity, Source/Core stays RimWorld-free, localization parity for the 5 name error keys, csproj output/reference invariants, slice 2 files/namespaces/public types, and no OrderedWork references in Source).
 - Localization parity: 5/5/5 keys EN/ES/ESLat.
 - No Ordered Work files were edited when creating this slice; migration/dependency refactor and removing duplicates/moved keys belong to the Ordered Work session.
 
@@ -173,7 +173,7 @@ Ported verbatim from Ordered Work (identical type names and members; namespace m
 
 Parity note: `UiScrollRules` and `UiInset` are byte-identical to the Ordered Work originals apart from the namespace move. `UiKeyBindings` keeps identical member names and signatures but widens `internal` to `public` on the type and its members, which is required because Ordered Work consumes them across the assembly boundary; no behavior changed.
 
-Slice 2 unit A validation: `dotnet build Source/Abysmal.Framework.csproj -c Release` 0 warnings / 0 errors; pure tests 11/11 PASS (8 slice 1 + 3 new `UiScrollRules` cases). `UiInset`/`UiKeyBindings` are RimWorld-bound UI helpers and are covered by the framework build rather than the pure test project.
+Slice 2 unit A validation: `dotnet build Source/Abysmal.Framework.csproj -c Release` 0 warnings / 0 errors; pure tests 17/17 PASS (8 slice 1 + 3 `UiScrollRules` cases + 6 contract guards added later). `UiInset`/`UiKeyBindings` are RimWorld-bound UI helpers and are covered by the framework build rather than the pure test project.
 
 ### `UiDragGhost.cs` — UI Layout (`Abysmal.Framework.UI.Layout`), unit B
 
@@ -212,7 +212,7 @@ Ported verbatim from Ordered Work apart from the namespace move (no domain refer
 
 - `sealed class UiDragToggle`: `bool IsDragging { get; }`, `bool TargetValue { get; }`, `bool ProcessRow(int key, bool current, bool disabled, Rect row)`, `void HandleMouseUp()`, `void Reset()`.
 
-Slice 2 unit B validation: `UiDragGhost`/`UiDragPriority`/`UiDragToggle` are RimWorld-bound IMGUI helpers (`Rect`/`Vector2`/`Event`/`Mouse`/`Widgets`/`GUI`/`TooltipHandler`), so the pure-test applicability exception applies: the framework test project (`Tests/Abysmal.Framework.Tests`) currently exercises `Abysmal.Framework.Core` rules only, and these ports have no new pure tests. Verification surface for unit B is the framework Release build (0 warnings / 0 errors) plus a line-by-line diff against the Ordered Work originals confirming the only non-namespace differences are the two `Func<bool?>?` provider hooks and the `Contains('\n')` spelling noted above. `UiDragMidpoint`, `UiDragGap`, `UiDragCardLayout`, `UiDragLane`, `UiDragCardGesture` and `UiDragPaintGesture` are engine-free static rules that live in the same RimWorld-referencing assembly; they are candidates for pure tests in a later slice if the test project is granted RimWorld-free access to them.
+Slice 2 unit B validation: `UiDragGhost`/`UiDragPriority`/`UiDragToggle` are RimWorld-bound IMGUI helpers (`Rect`/`Vector2`/`Event`/`Mouse`/`Widgets`/`GUI`/`TooltipHandler`), so the pure-test applicability exception applies: the framework test project (`Tests/Abysmal.Framework.Tests`) currently exercises only Core behavior rules (plus file-based contract guards), and these ports have no new pure tests. Verification surface for unit B is the framework Release build (0 warnings / 0 errors) plus a line-by-line diff against the Ordered Work originals confirming the only non-namespace differences are the two `Func<bool?>?` provider hooks and the `Contains('\n')` spelling noted above. `UiDragMidpoint`, `UiDragGap`, `UiDragCardLayout`, `UiDragLane`, `UiDragCardGesture` and `UiDragPaintGesture` are engine-free static rules that live in the same RimWorld-referencing assembly; they are candidates for pure tests in a later slice if the test project is granted RimWorld-free access to them.
 
 ### `UiDragState.cs` — UI Layout (`Abysmal.Framework.UI.Layout`), unit C
 
@@ -295,5 +295,5 @@ Coupling removal note (Ordered Work consumer contract): the Ordered Work origina
 UiDragList.MoveTargetIndex = EquipmentInventoryViewRules.MoveTargetIndex;
 ```
 
-Slice 2 unit D validation: `WorkGridScrollView`, `UiScrollPane` and `UiDragList` are RimWorld-bound IMGUI helpers (`Rect`/`Vector2`/`Event`/`Mouse`/`Widgets`/`GUI`/`TooltipHandler`/`GUI.BeginGroup`), so the same pure-test applicability exception as units B-C applies; verification surface is the framework Release build (0 warnings / 0 errors), pure tests unchanged at 11/11, `scripts/verify.ps1` exit 0, and a line-by-line diff against the Ordered Work originals confirming the only non-namespace differences are the accessibility widenings above, the `MoveTargetIndex` hook with its default fallback, and the `CultureInfo.InvariantCulture` spelling.
+Slice 2 unit D validation: `WorkGridScrollView`, `UiScrollPane` and `UiDragList` are RimWorld-bound IMGUI helpers (`Rect`/`Vector2`/`Event`/`Mouse`/`Widgets`/`GUI`/`TooltipHandler`/`GUI.BeginGroup`), so the same pure-test applicability exception as units B-C applies; verification surface is the framework Release build (0 warnings / 0 errors), pure tests 17/17 (11 behavior tests + 6 contract guards), `scripts/verify.ps1` exit 0, and a line-by-line diff against the Ordered Work originals confirming the only non-namespace differences are the accessibility widenings above, the `MoveTargetIndex` hook with its default fallback, and the `CultureInfo.InvariantCulture` spelling.
 

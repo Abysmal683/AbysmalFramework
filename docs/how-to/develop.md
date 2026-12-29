@@ -41,6 +41,6 @@ The hook never builds or runs the game; it checks staged whitespace, staged `bin
 ## Deploy
 
 1. Build Release: `dotnet build Source/Abysmal.Framework.csproj -c Release` (produces `Assemblies/Abysmal.Framework.dll`).
-2. Copy this folder into `RimWorld/Mods/AbysmalFramework`.
+2. Copy the package items — `About/`, `Assemblies/`, `Languages/` and `LICENSE` — into `RimWorld/Mods/AbysmalFramework`. Those four items are the installed mod folder and the Steam Workshop upload; do not include `docs/`, `Source/`, `Tests/`, `scripts/`, `odd/`, `README.md`, `CONTRIBUTING.md` or `CHANGELOG.md`.
 
 See [`docs/how-to/install.md`](install.md).

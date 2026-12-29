@@ -130,9 +130,9 @@ Use a non-private reference to the Framework DLL at `D:\RimWorld_ModProjects\Aby
 - Localization parity: 5/5/5 keys EN/ES/ESLat.
 - No Ordered Work files were edited when creating this slice; migration/dependency refactor and removing duplicates/moved keys belong to the Ordered Work session.
 
-## 6. Slice 2 additions — layout constants (unit A, additive)
+## 6. Slice 2 additions (additive; unit A: layout constants, unit B: drag ghost/priority/toggle)
 
-Ported verbatim from Ordered Work (identical type names and members; namespace move only). Nothing in section 1-2 changes.
+Ported verbatim from Ordered Work (identical type names and members; namespace move only unless a subsection states an adaptation). Nothing in section 1-2 changes.
 
 ### `UiScrollRules` — Core (`Abysmal.Framework.Core`), RimWorld-free
 - `enum ScrollAxis { None = 0, Vertical = 1, Horizontal = 2 }`
@@ -174,4 +174,77 @@ Ported verbatim from Ordered Work (identical type names and members; namespace m
 Parity note: `UiScrollRules` and `UiInset` are byte-identical to the Ordered Work originals apart from the namespace move. `UiKeyBindings` keeps identical member names and signatures but widens `internal` to `public` on the type and its members, which is required because Ordered Work consumes them across the assembly boundary; no behavior changed.
 
 Slice 2 unit A validation: `dotnet build Source/Abysmal.Framework.csproj -c Release` 0 warnings / 0 errors; pure tests 11/11 PASS (8 slice 1 + 3 new `UiScrollRules` cases). `UiInset`/`UiKeyBindings` are RimWorld-bound UI helpers and are covered by the framework build rather than the pure test project.
+
+### `UiDragGhost.cs` — UI Layout (`Abysmal.Framework.UI.Layout`), unit B
+
+Ported from Ordered Work with identical type names and members. Namespace move `OrderedWork.UI.Layout` -> `Abysmal.Framework.UI.Layout`; the redundant `using Abysmal.Framework.UI.Layout;` line was dropped. Non-namespace differences vs the Ordered Work original: the two provider hooks described below (replacing the two `OrderedWorkMod.Settings` reads), and `DrawFloating`'s newline test is `text.Contains('\n')` instead of `text.IndexOf('\n') >= 0` (identical ordinal char search; the framework project enables `EnableNETAnalyzers` with `AnalysisLevel=latest-recommended`, and the previous spelling raised CA2249, which Ordered Work's csproj never ran).
+
+- `enum UiDragAxis { Horizontal, Vertical }` (orientation of the insertion LINE, not of the flow).
+- `static class UiDragMidpoint`: `static bool IsBefore(float cursor, float start, float length)`.
+- `static class UiDragGap`: `const int NoGap = -1`; `static int InsertIndex(int targetIndex, bool before)`, `static int ShiftedIndex(int itemIndex, int gapIndex)`, `static bool Hidden(int itemIndex, int sourceIndex, int gapIndex)`, `static int VisibleIndex(int itemIndex, int sourceIndex, int gapIndex)`, `static int VisibleGapIndex(int gapIndex, int sourceIndex)`, `static int VisibleCount(int itemCount, int gapIndex, int sourceIndex)`, `static int SlotCount(int itemCount, int gapIndex, int sourceIndex)`.
+- `static class UiDragCardLayout`: constants `MinWidth=64f`, `MaxWidth=210f`, `Padding=5f`, `IconSize=20f`, `IconGap=4f`, `LineHeight=14f`, `VerticalPadding=4f`, `MinHeight=22f`, `ExtraSpaceFactor=1.1f`; `static float ExtraWidth(float width)`, `static int LineCount(string? label)`, `static float TextMaxWidth(bool hasIcon)`, `static float ClampTextWidth(float measuredWidth, bool hasIcon)`, `static float CardWidth(float measuredTextWidth, bool hasIcon)`, `static float CardHeight(int lineCount)`.
+- `static class UiDragLane`: `static int VisibleGhostIndex(int targetIndex, int draggedIndex)`, `static int SlotFor(int visibleIndex, int ghostIndex, bool bodyMode)`, `static int SlotCount(int visibleCardCount, int ghostIndex, bool bodyMode)`.
+- `static class UiDragCardGesture`: constants `LeftButton=0`, `RightButton=1`; `static bool IsRemove(int button, int clickCount)`, `static bool IsDragStart(int button, int clickCount)`.
+- `static class UiDragPaintGesture`: constants `LeftButton=0`, `RightButton=1`; `static bool IsPaintButton(int button)`, `static bool IsErase(int button)`.
+- `static class UiCardPreview`: `static void Draw(Rect rect, string label, string? subLabel = null, Texture2D? icon = null, Color? state = null, bool selected = false, Color? labelColor = null, Color? fill = null)`.
+- `static class UiDragGhost`:
+  - `static Func<bool?>? DestinationBodyProvider { get; set; }` — **adaptation, new member** (see coupling note below).
+  - `static Func<bool?>? WorkControlDestinationBodyProvider { get; set; }` — **adaptation, new member**.
+  - `static bool DestinationBodyEnabled { get; }` — same name/type; now reads `DestinationBodyProvider?.Invoke() ?? true` (default `true` when unset or provider returns null).
+  - `static bool WorkControlDestinationBodyEnabled { get; }` — same name/type; now reads `WorkControlDestinationBodyProvider?.Invoke() ?? true` (default `true`).
+  - `static int GapIndex(UiDragState? drag, bool bodyMode)` — requires `UiDragState` (ported in unit C/T4).
+  - `static bool IsBefore(float cursor, float start, float length)`; `static bool IsBefore(Rect anchor, UiDragAxis axis, Vector2 cursor)`.
+  - `static void DrawFloating(Texture2D? icon, string label, Vector2 mouse, Vector2 preferredSize = default(Vector2), Action<Rect>? preview = null, string? tooltip = null)`.
+  - `static void DrawSlot(Rect rect, Color? fill = null, Color? state = null)`.
+  - `static void DrawDestination(Rect rect, UiDragAxis axis, bool before, bool bodyMode, Texture2D? icon = null, string? label = null, string? tooltip = null)`.
+
+Coupling removal note (Ordered Work consumer contract): Ordered Work's `UiDragGhost.cs` read its domain settings directly (`OrderedWorkMod.Settings?.equipmentApparelDragGap ?? true` and `OrderedWorkMod.Settings?.workControlDragSlotBody ?? true`). The framework has no domain settings, so those two reads became explicit `Func<bool?>?` provider hooks on the same type, with the identical default (`true` when the provider is unset or returns null). Ordered Work restores previous behavior by assigning the providers at startup (or in its settings accessor), e.g. `UiDragGhost.DestinationBodyProvider = () => OrderedWorkMod.Settings?.equipmentApparelDragGap;` and `UiDragGhost.WorkControlDestinationBodyProvider = () => OrderedWorkMod.Settings?.workControlDragSlotBody;`. No test or UI expectation changes: with the setting on, body previews draw; with it off, insertion lines draw, exactly as before.
+
+### `UiDragPriority.cs` — UI Layout (`Abysmal.Framework.UI.Layout`), unit B
+
+Ported verbatim from Ordered Work apart from the namespace move (no domain references, no behavior change).
+
+- `sealed class UiDragPriority`: `bool IsBlocked { get; }`, `void Begin()`, `void BlockOver(Rect rect)`, `void Block()`, `void Reset()`.
+
+### `UiDragToggle.cs` — UI Layout (`Abysmal.Framework.UI.Layout`), unit B
+
+Ported verbatim from Ordered Work apart from the namespace move (no domain references, no behavior change).
+
+- `sealed class UiDragToggle`: `bool IsDragging { get; }`, `bool TargetValue { get; }`, `bool ProcessRow(int key, bool current, bool disabled, Rect row)`, `void HandleMouseUp()`, `void Reset()`.
+
+Slice 2 unit B validation: `UiDragGhost`/`UiDragPriority`/`UiDragToggle` are RimWorld-bound IMGUI helpers (`Rect`/`Vector2`/`Event`/`Mouse`/`Widgets`/`GUI`/`TooltipHandler`), so the pure-test applicability exception applies: the framework test project (`Tests/Abysmal.Framework.Tests`) currently exercises `Abysmal.Framework.Core` rules only, and these ports have no new pure tests. Verification surface for unit B is the framework Release build (0 warnings / 0 errors) plus a line-by-line diff against the Ordered Work originals confirming the only non-namespace differences are the two `Func<bool?>?` provider hooks and the `Contains('\n')` spelling noted above. `UiDragMidpoint`, `UiDragGap`, `UiDragCardLayout`, `UiDragLane`, `UiDragCardGesture` and `UiDragPaintGesture` are engine-free static rules that live in the same RimWorld-referencing assembly; they are candidates for pure tests in a later slice if the test project is granted RimWorld-free access to them.
+
+### `UiDragState.cs` — UI Layout (`Abysmal.Framework.UI.Layout`), unit C
+
+Ported from Ordered Work with identical public type names and members. Namespace move `OrderedWork.UI.Layout` -> `Abysmal.Framework.UI.Layout`. Non-namespace differences vs the Ordered Work original: (1) new additive member `UiDragState.Log`; (2) the four `OrderedWorkMod.DebugLog(...)` calls became `Log?.Invoke("WorkControl", ...)`; (3) the message literals lost their leading `[OrderedWork]` prefix (see coupling note). No other line changed.
+
+- `readonly struct UiDragTarget`: public fields `int Index; string Key; bool Before;`; constructor `UiDragTarget(int index, string key, bool before)`.
+- `readonly struct UiDragResult`: public fields `int SourceIndex; string SourceKey; int TargetIndex; string TargetKey; bool Before; bool Moved;`; constructor `UiDragResult(int sourceIndex, string sourceKey, int targetIndex, string targetKey, bool before, bool moved)`.
+- `static class UiDragRelease`: `static bool ShouldCancel(bool dragActive, bool buttonHeld, bool repaintPass)`.
+- `sealed class UiDragState`:
+  - `const float DragThreshold = 4f`.
+  - `static Action<string, string>? Log { get; set; }` — **adaptation, new member** (see coupling note below).
+  - constructor `UiDragState(string name = "row", bool slotIndex = false)`.
+  - `bool IsAny { get; }`, `bool Active { get; }`, `int SourceIndex { get; }`, `int TargetIndex { get; }`, `string? SourceKey { get; }`, `string? TargetKey { get; }`, `bool TargetBefore { get; }`, `bool Moved { get; }`.
+  - `bool CancelIfReleased()`, `bool CancelIfReleased(int button)`.
+  - `bool Begin(int index, string key, Vector2 mouse)`.
+  - `bool UpdateMoved(Vector2 mouse, float threshold)`.
+  - `void ClearTarget()`.
+  - `void Hover(UiDragTarget target, Vector2 mouse)`.
+  - `bool TryComplete(out UiDragResult result)`.
+  - `void Cancel()`, `bool IsSource(int index)`, `bool IsTarget(int index)`.
+
+Coupling removal note (Ordered Work consumer contract): the Ordered Work original wrote four diagnostics through `OrderedWorkMod.DebugLog(message, OrderedWorkLogCategory.WorkControl)` (in `Begin`, `Hover`, `TryComplete`, `Cancel`). The framework has no logger and no domain categories, so they now go through ONE additive, default-silent hook: `UiDragState.Log`, invoked as `Log?.Invoke("WorkControl", message)`. First argument: the Ordered Work log category label the calls used (`"WorkControl"`); second argument: the message text. With `Log` unset (the framework default) nothing is emitted, which matches Ordered Work with logging disabled; no logic, state transition or return value depends on the hook.
+
+Message-text deviation: the four message literals dropped their leading `[OrderedWork]` token (e.g. `"[RowDrag:" + name + "] begin index=" + index + " key=" + key` instead of `"[OrderedWork][RowDrag:..."`) so no mod identity string lives in framework code. `OrderedWorkMod.DebugLog` already prepends `"[OrderedWork] "` before writing to the player log, so Ordered Work restores its exact legacy output with a single assignment at startup:
+
+```csharp
+UiDragState.Log = (category, message) =>
+    OrderedWorkMod.DebugLog("[OrderedWork]" + message,
+        category == "WorkControl" ? OrderedWorkLogCategory.WorkControl : OrderedWorkLogCategory.Config);
+```
+
+(That reproduces `[OrderedWork] [OrderedWork][RowDrag:row] ...` in the player log byte-for-byte; omitting the `"[OrderedWork]"` prepend yields the tidier single-prefix line `[OrderedWork] [RowDrag:row] ...`. Either choice is consumer-side and needs no framework change.)
+
+Slice 2 unit C validation: `UiDragState.cs` is a RimWorld-bound helper (`Rect`/`Vector2`/`Event`/`Input`/`EventType`), so the same pure-test applicability exception as unit B applies; verification surface is the framework Release build (0 warnings / 0 errors) plus the diff against the Ordered Work original.
 

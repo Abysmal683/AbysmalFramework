@@ -19,7 +19,7 @@ S6. Nothing is uploaded to Steam Workshop without explicit owner authorization; 
 
 ## Tasks
 
-T1 | S4 | writer | docs/steam page copy + docs/steam/raw/.gitignore, About/Preview.png placeholder strategy documented
+T1 | S4 | writer | done | docs/steam/mod-page.md (111 lines, 4747 bytes), docs/steam/README.md, docs/steam/raw/.gitignore + README.md, docs/steam/final/README.md
 T2 | S4 | owner | provide or approve the 512x512 Preview.png and 32x32 ModIcon.png artwork
 T3 | S4,S5 | parent | verify Workshop upload exclusion list and page copy size; record evidence
 T4 | S6 | owner | publish via the Steam Workshop upload flow (owner decision)
@@ -29,3 +29,5 @@ T4 | S6 | owner | publish via the Steam Workshop upload flow (owner decision)
 L1 (user, verbatim): "y te cree otr ocompañero pero en este workspace, dale el contexto para empezar preparar el terreno para subir a steam, como referencia, el workspace tiene un agente enfocado a la publicacion que ya casi termina."
 
 L2 (evidence, explore of OrderedWork publication work, 2026-12-28): steam-workshop-assets.md T1-T4 done, pending captures/640 px compositions/final BBCode page/commit decision; docs/steam/raw has untracked PNG captures and a self-contained .gitignore; docs/steam/final has gallery (16 PNG 1920x1080), inline (6 PNG 640 px), Preview.png 512x512 (94.7 KB) and README; docs/steam/credits-and-transparency.md is paste-ready BBCode <8000 bytes; OrderedWork About.xml has no steamWorkshopUrl/downloadUrl fields; exclusions rule (never ship docs/, Source/, Tests/, scripts/, odd/) and "preview thumbnail is About/Preview.png 512x512, changing it requires re-uploading the mod".
+
+L3 (evidence, T1, 2026-12-28): docs/steam/mod-page.md 111 lines / 4747 bytes (paste-only blocks 3302 bytes, under the 8000 limit); docs/steam/README.md 33 lines, docs/steam/raw/.gitignore 3 lines (git check-ignore confirms raw PNGs ignored, .gitignore and README.md un-ignored), docs/steam/raw/README.md 49 lines, docs/steam/final/README.md 25 lines; About/Preview.png and About/ModIcon.png confirmed absent and documented as pending (T2); every cited repo path exists; no code change. Publication remains an owner decision (S6): nothing uploaded.

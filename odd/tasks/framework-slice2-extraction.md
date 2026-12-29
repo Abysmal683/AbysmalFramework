@@ -22,9 +22,11 @@ T2 | S2,S3 | writer | done | unit A: Source/Core/UiScrollRules.cs (332), Source/
 T3 | S2,S3 | writer | done | unit B: UiDragGhost.cs (649), UiDragPriority.cs (47), UiDragToggle.cs (70); domain couplings replaced by additive hooks DestinationBodyProvider / WorkControlDestinationBodyProvider (Func<bool?>, default true); DrawFloating uses Contains(char) for CA2249
 T4 | S2,S3 | writer | done | unit C: UiDragState.cs (273; UiDragTarget, UiDragResult, UiDragRelease, UiDragState); logging replaced by additive static Log hook (Action<string,string>, default silent); messages drop the [OrderedWork] prefix, consumer supplies it
 
+L5 (evidence, unit D, 2026-12-28): build 0/0, tests 11/11, verify.ps1 exit 0 after staging; grep OrderedWork in the 3 files = 0 matches; diffs pinned in API.md unit D section; WorkGridScrollView moved from OrderedWork Source/UI/WorkPanel to framework Source/UI/Layout.
+
 L4 (evidence, units B-C, 2026-12-28): build 0/0, tests 11/11, verify.ps1 exit 0 after staging, grep OrderedWork in the 4 files = 0 matches, non-namespace diffs pinned in API.md section 6; UiDragState.cs was ported inside unit B to satisfy UiDragGhost.GapIndex(UiDragState?, bool).
-T5 | S2,S3 | writer | unit D: UiDragList (190 lines, EquipmentInventoryViewRules coupling stays OrderedWork-side via a hook) + UiScrollPane (275 lines) + WorkGridScrollView (249 lines)
-T6 | S3 | writer | API.md surface update, framework tests, framework verify green
+T5 | S2,S3 | writer | done | unit D: WorkGridScrollView.cs (247, internal->public), UiScrollPane.cs (275, internal->public), UiDragList.cs (229) with additive MoveTargetIndex hook (Func<int,int,bool,int,int>?, default identical private math); RowKey uses InvariantCulture (CA1305)
+T6 | S3 | parent | done | API.md section 6 units A-D; build 0/0; tests 11/11; verify.ps1 exit 0; slice 2 surface complete (9 files)
 T7 | S5 | parent | hand off slice 2 consumption to the OrderedWork session; commit and push framework work units
 
 ## Log

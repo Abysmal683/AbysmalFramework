@@ -130,7 +130,7 @@ Use a non-private reference to the Framework DLL at `D:\RimWorld_ModProjects\Aby
 - Localization parity: 5/5/5 keys EN/ES/ESLat.
 - No Ordered Work files were edited when creating this slice; migration/dependency refactor and removing duplicates/moved keys belong to the Ordered Work session.
 
-## 6. Slice 2 additions (additive; unit A: layout constants, unit B: drag ghost/priority/toggle)
+## 6. Slice 2 additions (additive; unit A: layout constants, unit B: drag ghost/priority/toggle, unit C: drag state, unit D: scroll view/pane and drag list)
 
 Ported verbatim from Ordered Work (identical type names and members; namespace move only unless a subsection states an adaptation). Nothing in section 1-2 changes.
 
@@ -247,4 +247,53 @@ UiDragState.Log = (category, message) =>
 (That reproduces `[OrderedWork] [OrderedWork][RowDrag:row] ...` in the player log byte-for-byte; omitting the `"[OrderedWork]"` prepend yields the tidier single-prefix line `[OrderedWork] [RowDrag:row] ...`. Either choice is consumer-side and needs no framework change.)
 
 Slice 2 unit C validation: `UiDragState.cs` is a RimWorld-bound helper (`Rect`/`Vector2`/`Event`/`Input`/`EventType`), so the same pure-test applicability exception as unit B applies; verification surface is the framework Release build (0 warnings / 0 errors) plus the diff against the Ordered Work original.
+
+### `WorkGridScrollView.cs` — UI Layout (`Abysmal.Framework.UI.Layout`), unit D
+
+Ported from Ordered Work `Source/UI/WorkPanel/WorkGridScrollView.cs` with identical type and member names. Namespace `OrderedWork.UI` -> `Abysmal.Framework.UI.Layout`; `using OrderedWork.Core` -> `Abysmal.Framework.Core`; `using OrderedWork.UI.Layout` and the redundant `using Abysmal.Framework.UI.Layout` dropped. Accessibility widening (required to consume the type across the assembly boundary, same precedent as `UiKeyBindings` in unit A): `internal static class` -> `public static class`, and every `internal` const, `static readonly` Color field and `static` method -> `public`; private state fields stay private. No behavior, metric, color or signature change.
+
+- constants: `Thickness = UiSpacing.MediumLarge` (12f), `MinThumb = UiScrollRules.MinThumb` (24f), `TrackGap = UiSpacing.Gap` (4f).
+- `static readonly Color TrackColor / ThumbColor / ThumbHoverColor` (values unchanged: `(0.07, 0.07, 0.08, 0.75)`, `(0.45, 0.50, 0.56, 0.90)`, `(0.62, 0.70, 0.78, 0.95)`).
+- `static bool IsDragging { get; }`
+- `static void ResetState()`
+- `static bool HandleWheel(Rect area, Rect viewport, Rect content, ref Vector2 scroll, bool shiftHorizontal = false)`
+- `static bool ApplyWheel(Event? current, ref Vector2 scroll, float maxX, float maxY)`
+- `static void HandleVertical(Rect track, Rect viewport, Rect content, ref Vector2 scroll, object? owner = null)`
+- `static void DrawVertical(Rect track, Rect viewport, Rect content, ref Vector2 scroll, string? tooltip = null)`
+- `static void HandleHorizontal(Rect track, Rect viewport, Rect content, ref Vector2 scroll, object? owner)`
+- `static void DrawHorizontal(Rect track, Rect viewport, Rect content, ref Vector2 scroll, string? tooltip = null)`
+- `static void DrawTrackAndThumb(Rect track, Rect thumb, string? tooltip = null)`
+
+### `UiScrollPane.cs` — UI Layout (`Abysmal.Framework.UI.Layout`), unit D
+
+Ported from Ordered Work `Source/UI/Layout/UiScrollPane.cs` with identical type and member names. Namespace `OrderedWork.UI.Layout` -> `Abysmal.Framework.UI.Layout`; `using OrderedWork.Core` -> `Abysmal.Framework.Core`. Accessibility widening (same precedent as `UiKeyBindings`): `internal static class` -> `public static class`, `internal const TrackGap` -> `public`, `internal struct Frame` and its six `internal` fields -> `public`, and every `internal static` method -> `public static`; the private `wheelAncestorsCanHandleRequested` counter and private helpers keep their original accessibility. No behavior or signature change.
+
+- `const float TrackGap = WorkGridScrollView.TrackGap`.
+- `struct Frame`: public fields `Rect Viewport; Rect Content; Rect VerticalTrack; Rect HorizontalTrack; bool Vertical; bool Horizontal;`.
+- `static void ResetScrollState()`
+- `static Frame Layout(Rect outer, float contentHeight, float contentWidth = 0f, bool allowVertical = true, bool allowHorizontal = true)`
+- `static void Draw(Rect outer, ref Vector2 scroll, float contentHeight, object owner, Action<Rect> draw, bool handleWheel = true, float contentWidth = 0f, bool blockDrag = false)`
+- `static void DrawCustom(Rect outer, ref Vector2 scroll, float contentHeight, float contentWidth, object owner, Action<Rect, Rect> draw, bool handleWheel = true, bool blockDrag = false, bool allowVertical = true, bool allowHorizontal = true, float snapStep = 0f, Rect? viewportOverride = null, Rect? verticalTrackOverride = null, Rect? horizontalTrackOverride = null, Rect? wheelAreaOverride = null, string? verticalTooltip = null, string? horizontalTooltip = null)`
+- `static void BeginContentGroup(Rect viewport, Rect content, Vector2 scroll)`
+- `static void EndContentGroup()`
+- `static Vector2 ContentToScreen(Rect viewport, Vector2 scroll, Vector2 contentMouse)`
+
+### `UiDragList.cs` — UI Layout (`Abysmal.Framework.UI.Layout`), unit D
+
+Ported from Ordered Work `Source/UI/Layout/UiDragList.cs` with identical type and public member names; the type was already `public sealed class` there, so no accessibility widening was needed. Namespace `OrderedWork.UI.Layout` -> `Abysmal.Framework.UI.Layout`; `using OrderedWork.Core` removed, redundant `using Abysmal.Framework.UI.Layout` dropped. Non-namespace differences vs the Ordered Work original: the additive `MoveTargetIndex` hook plus its two private helpers (replacing the `EquipmentInventoryViewRules.MoveTargetIndex` call) and the `CultureInfo.InvariantCulture` spelling in `RowKey` (see below).
+
+- `const float RowHeight = UiSpacing.ControlHeight` (24f).
+- `static Func<int, int, bool, int, int>? MoveTargetIndex { get; set; }` — **adaptation, new member** (see coupling note below).
+- `bool IsDragging { get; }`, `bool IsDragMoved { get; }`, `int DraggingIndex { get; }`.
+- `void Draw(Rect viewport, int count, Action<int, Rect> drawRow, Func<int, Rect, Rect>? selectionRect, Action<int>? onSelect, Action<int, int> onMove, Action onCommit, Func<int, string>? rowLabel = null, Action<Rect, int>? drawPreview = null)`.
+
+Adaptation note (CA1305): `RowKey` uses `index.ToString(CultureInfo.InvariantCulture)` instead of `index.ToString()`. Identical result for every non-negative list index; the framework project enables `EnableNETAnalyzers`/`AnalysisLevel=latest-recommended` (Ordered Work's csproj does not), which raised CA1305 on the original spelling — same class of change as the `Contains('\n')` spelling in unit B.
+
+Coupling removal note (Ordered Work consumer contract): the Ordered Work original called `EquipmentInventoryViewRules.MoveTargetIndex(result.SourceIndex, result.TargetIndex, result.Before, count)` from `OrderedWork.Core`. That rule is pure generic index math (`int MoveTargetIndex(int sourceIndex, int targetIndex, bool before, int count)`; returns `-1` when `count <= 0` or either index is outside `0..count-1`, otherwise `index = targetIndex + (before ? 0 : 1)`, decremented when `sourceIndex < index`, then clamped to `0..count-1`) — it holds no equipment domain types, but it lives in Ordered Work's domain-named `EquipmentInventoryViewRules` class. The framework therefore exposes the additive, default-identical `UiDragList.MoveTargetIndex` hook with the exact call-site parameter list, and keeps the identical clamped math as its private `DefaultMoveTargetIndex` fallback, so the list reorders correctly with the hook unset and behaves byte-for-byte like the Ordered Work original either way. A Core helper port was not taken: it would require a new file under `Source/Core/` outside this unit's edit surfaces, and the rule already exists in Ordered Work. Ordered Work restores explicit coupling (optional, behavior-neutral) with one assignment at startup:
+
+```csharp
+UiDragList.MoveTargetIndex = EquipmentInventoryViewRules.MoveTargetIndex;
+```
+
+Slice 2 unit D validation: `WorkGridScrollView`, `UiScrollPane` and `UiDragList` are RimWorld-bound IMGUI helpers (`Rect`/`Vector2`/`Event`/`Mouse`/`Widgets`/`GUI`/`TooltipHandler`/`GUI.BeginGroup`), so the same pure-test applicability exception as units B-C applies; verification surface is the framework Release build (0 warnings / 0 errors), pure tests unchanged at 11/11, `scripts/verify.ps1` exit 0, and a line-by-line diff against the Ordered Work originals confirming the only non-namespace differences are the accessibility widenings above, the `MoveTargetIndex` hook with its default fallback, and the `CultureInfo.InvariantCulture` spelling.
 
